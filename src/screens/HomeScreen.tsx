@@ -51,8 +51,9 @@ export function HomeScreen({ navigation }: RootScreenProps<'Home'>) {
     <View style={styles.root}>
       <View style={styles.header}>
         <Text style={styles.brand}>
-          STREAM<Text style={styles.brandDivider}>·</Text>
-          <Text style={styles.brandAccent}>SHELF</Text>
+          <Text style={styles.brandPink}>S</Text>TREAM
+          <Text style={styles.brandPink}>·S</Text>
+          <Text style={styles.brandAccent}>HELF</Text>
         </Text>
         <FocusButton
           label={items.length > 0 ? `My List (${items.length})` : 'My List'}
@@ -151,7 +152,7 @@ const styles = StyleSheet.create((theme, rt) => ({
   brandAccent: {
     color: theme.colors.brandGreen,
   },
-  brandDivider: {
+  brandPink: {
     color: theme.colors.brandPink,
   },
   scroll: {
