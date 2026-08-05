@@ -1,6 +1,7 @@
 import { createCatalogService } from '../src/api/catalog';
 import { withInstrumentation } from '../src/logging/instrumentedCatalog';
 import { Logger } from '../src/logging/logger';
+import { PerfMonitor } from '../src/logging/performance';
 
 const quiet = () => new Logger({ mirrorToConsole: false });
 
@@ -32,5 +33,26 @@ describe('instrumented catalog', () => {
     expect(failure).toBeDefined();
     expect(failure!.tag).toBe('network');
     expect(failure!.message).toMatch(/fetchMovie\(skyfall\) failed after \d+ms/);
+  });
+
+  it('feeds request durations and outcomes into the performance monitor', async () => {
+    const perf = new PerfMonitor();
+    const ok = withInstrumentation(
+      createCatalogService({ minDelayMs: 0, maxDelayMs: 0, failureRate: 0 }),
+      { log: quiet(), perf },
+    );
+    const failing = withInstrumentation(
+      createCatalogService({ minDelayMs: 0, maxDelayMs: 0, failureRate: 1 }),
+      { log: quiet(), perf },
+    );
+
+    await ok.fetchRails();
+    await expect(failing.fetchRails()).rejects.toThrow();
+
+    const { requests } = perf.getSnapshot();
+    expect(requests.total).toBe(2);
+    expect(requests.succeeded).toBe(1);
+    expect(requests.failed).toBe(1);
+    expect(requests.lastDurationMs).not.toBeNull();
   });
 });

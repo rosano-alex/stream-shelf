@@ -3,6 +3,7 @@ import React from 'react';
 
 import { DebugPanel } from '../src/debug/DebugPanel';
 import { Logger } from '../src/logging/logger';
+import { PerfMonitor } from '../src/logging/performance';
 
 const seededLogger = () => {
   let time = new Date(2026, 0, 1, 9, 30, 0, 0).getTime();
@@ -69,6 +70,25 @@ describe('DebugPanel', () => {
     fireEvent.press(getByTestId('debug-tab-network'));
 
     expect(getByTestId('debug-empty').props.children).toContain('No network errors');
+  });
+
+  it('shows performance metrics on the Performance tab', () => {
+    const perf = new PerfMonitor();
+    perf.recordRequest(100, true);
+    perf.recordRequest(200, false);
+
+    const { getByTestId, getByText } = render(
+      <DebugPanel visible onClose={jest.fn()} log={seededLogger()} perf={perf} />,
+    );
+
+    fireEvent.press(getByTestId('debug-tab-performance'));
+
+    getByTestId('debug-perf');
+    getByText('Uptime');
+    getByText('FPS (avg 60s)');
+    getByText('Failure rate');
+    getByText('50%'); // 1 of 2 requests failed
+    getByText('150 ms'); // average latency
   });
 
   it('closes via the Close button', () => {

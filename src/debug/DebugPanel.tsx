@@ -10,31 +10,50 @@ import {
   type LogEntry,
   type LogLevel,
 } from '../logging/logger';
+import {
+  PerfMonitor,
+  formatUptime,
+  perfMonitor as defaultPerfMonitor,
+  type PerfSnapshot,
+} from '../logging/performance';
 
 const MONO = Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' });
 
-export type DebugTab = 'logs' | 'network';
+export type DebugTab = 'logs' | 'network' | 'performance';
 
 interface DebugPanelProps {
   visible: boolean;
   onClose: () => void;
-  /** Injectable for tests; defaults to the app-wide logger. */
+  /** Injectable for tests; default to the app-wide instances. */
   log?: Logger;
+  perf?: PerfMonitor;
 }
 
 /**
  * Hidden diagnostics overlay. Shows the logging framework's trace buffer
  * live (newest first) and a network-errors view; fully remote-navigable.
  */
-export function DebugPanel({ visible, onClose, log = defaultLogger }: DebugPanelProps) {
+export function DebugPanel({
+  visible,
+  onClose,
+  log = defaultLogger,
+  perf = defaultPerfMonitor,
+}: DebugPanelProps) {
   const [tab, setTab] = useState<DebugTab>('logs');
   const [entries, setEntries] = useState<LogEntry[]>(() => log.getEntries());
+  const [snapshot, setSnapshot] = useState<PerfSnapshot>(() => perf.getSnapshot());
 
   useEffect(() => {
     if (!visible) return;
     setEntries(log.getEntries());
     return log.subscribe(() => setEntries(log.getEntries()));
   }, [visible, log]);
+
+  useEffect(() => {
+    if (!visible) return;
+    setSnapshot(perf.getSnapshot());
+    return perf.subscribe(setSnapshot);
+  }, [visible, perf]);
 
   const shown = useMemo(() => {
     const filtered =
@@ -63,11 +82,19 @@ export function DebugPanel({ visible, onClose, log = defaultLogger }: DebugPanel
               onPress={() => setTab('network')}
               testID="debug-tab-network"
             />
+            <TabButton
+              label="Performance"
+              active={tab === 'performance'}
+              onPress={() => setTab('performance')}
+              testID="debug-tab-performance"
+            />
           </View>
           <FocusButton label="Close" variant="secondary" onPress={onClose} testID="debug-close" />
         </View>
 
-        {shown.length === 0 ? (
+        {tab === 'performance' ? (
+          <PerformanceTab snapshot={snapshot} />
+        ) : shown.length === 0 ? (
           <View style={styles.emptyWrap}>
             <Text style={styles.emptyText} testID="debug-empty">
               {tab === 'network'
@@ -86,6 +113,51 @@ export function DebugPanel({ visible, onClose, log = defaultLogger }: DebugPanel
           />
         )}
       </View>
+    </View>
+  );
+}
+
+function PerformanceTab({ snapshot }: { snapshot: PerfSnapshot }) {
+  const { fps, requests } = snapshot;
+  const showFps = (value: number | null) => (value === null ? '—' : `${value}`);
+  const showMs = (value: number | null) => (value === null ? '—' : `${value} ms`);
+
+  return (
+    <View style={styles.perfWrap} testID="debug-perf">
+      <Text style={styles.perfSection}>Runtime</Text>
+      <View style={styles.perfGrid}>
+        <PerfTile label="Uptime" value={formatUptime(snapshot.uptimeMs)} />
+        <PerfTile label="FPS (now)" value={showFps(fps.current)} />
+        <PerfTile label="FPS (avg 60s)" value={showFps(fps.average)} />
+        <PerfTile label="FPS (min)" value={showFps(fps.min)} />
+      </View>
+
+      <Text style={styles.perfSection}>Catalog requests</Text>
+      <View style={styles.perfGrid}>
+        <PerfTile label="Total" value={`${requests.total}`} />
+        <PerfTile label="Succeeded" value={`${requests.succeeded}`} />
+        <PerfTile
+          label="Failed"
+          value={`${requests.failed}`}
+          alert={requests.failed > 0}
+        />
+        <PerfTile
+          label="Failure rate"
+          value={`${Math.round(requests.failureRate * 100)}%`}
+          alert={requests.failureRate > 0.25}
+        />
+        <PerfTile label="Avg latency" value={showMs(requests.averageDurationMs)} />
+        <PerfTile label="Last latency" value={showMs(requests.lastDurationMs)} />
+      </View>
+    </View>
+  );
+}
+
+function PerfTile({ label, value, alert }: { label: string; value: string; alert?: boolean }) {
+  return (
+    <View style={styles.perfTile}>
+      <Text style={styles.perfValue(alert === true)}>{value}</Text>
+      <Text style={styles.perfLabel}>{label}</Text>
     </View>
   );
 }
@@ -249,5 +321,40 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: 13,
     color: theme.colors.textPrimary,
     flex: 1,
+  },
+  perfWrap: {
+    flex: 1,
+    paddingTop: theme.spacing(1),
+  },
+  perfSection: {
+    ...theme.typography.caption,
+    color: theme.colors.textSecondary,
+    textTransform: 'uppercase',
+    marginBottom: theme.spacing(1.5),
+    marginTop: theme.spacing(1),
+  },
+  perfGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: theme.spacing(1.5),
+    marginBottom: theme.spacing(2),
+  },
+  perfTile: {
+    minWidth: 150,
+    backgroundColor: theme.colors.surfaceRaised,
+    borderRadius: theme.radius.md,
+    paddingVertical: theme.spacing(1.5),
+    paddingHorizontal: theme.spacing(2),
+  },
+  perfValue: (alert: boolean) => ({
+    fontFamily: MONO,
+    fontSize: 24,
+    fontWeight: '700' as const,
+    color: alert ? theme.colors.danger : theme.colors.textPrimary,
+  }),
+  perfLabel: {
+    fontSize: 13,
+    color: theme.colors.textSecondary,
+    marginTop: 2,
   },
 }));

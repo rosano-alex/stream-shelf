@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { ServicesProvider } from './api/ServicesContext';
 import { DebugPanel } from './debug/DebugPanel';
 import { logger } from './logging/logger';
+import { perfMonitor } from './logging/performance';
 import { RootNavigator } from './navigation/RootNavigator';
 import { MyListProvider } from './store/MyListContext';
 
@@ -13,6 +14,8 @@ export function AppRoot() {
 
   useEffect(() => {
     logger.info('app', 'Stream Shelf started');
+    perfMonitor.start();
+    return () => perfMonitor.stop();
   }, []);
 
   const closeDebugPanel = () => {
