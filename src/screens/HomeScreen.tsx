@@ -140,9 +140,11 @@ const styles = StyleSheet.create((theme, rt) => ({
     marginBottom: theme.spacing(2),
   },
   brand: {
-    fontSize: 34,
-    fontWeight: '900',
-    letterSpacing: 6,
+    // Custom display face ships a single weight; setting fontWeight would
+    // knock Android back to the system font.
+    fontFamily: 'Adventure',
+    fontSize: 54,
+    letterSpacing: 4,
     color: theme.colors.textPrimary,
   },
   brandAccent: {

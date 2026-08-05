@@ -1,3 +1,4 @@
+import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
@@ -12,6 +13,9 @@ import { MyListProvider } from './store/MyListContext';
 
 export function AppRoot() {
   const [debugVisible, setDebugVisible] = useState(false);
+  const [fontsLoaded] = useFonts({
+    Adventure: require('../assets/fonts/Adventure.ttf'),
+  });
 
   useEffect(() => {
     logger.info('app', 'Stream Shelf started');
@@ -28,6 +32,12 @@ export function AppRoot() {
     logger.info('debug', 'Debug panel closed');
     setDebugVisible(false);
   };
+
+  // Keep the splash visible until the brand font is ready so the logo never
+  // flashes in a fallback face.
+  if (!fontsLoaded) {
+    return null;
+  }
 
   return (
     <ServicesProvider>
