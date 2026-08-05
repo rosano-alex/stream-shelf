@@ -163,7 +163,7 @@ function MovieDetails({
   );
 }
 
-/** Link-styled focusable action: underlined, brightens and rings on focus. */
+/** Prominent filled call-to-action for trailer playback. */
 function PreviewLink({ onPress, busy }: { onPress: () => void; busy: boolean }) {
   const [focused, setFocused] = useState(false);
   return (
@@ -172,12 +172,15 @@ function PreviewLink({ onPress, busy }: { onPress: () => void; busy: boolean }) 
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       onPress={onPress}
-      accessibilityRole="link"
+      accessibilityRole="button"
       testID="show-preview"
       style={styles.previewLinkWrap(focused)}
     >
-      <Text style={styles.previewLink(focused)}>
-        {busy ? '▶  Finding Preview…' : '▶  Show Movie Preview'}
+      <View style={styles.previewIconBadge}>
+        <Text style={styles.previewIcon}>▶</Text>
+      </View>
+      <Text style={styles.previewLink}>
+        {busy ? 'Finding Preview…' : 'Show Movie Preview'}
       </Text>
     </Pressable>
   );
@@ -276,19 +279,42 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   previewLinkWrap: (focused: boolean) => ({
     alignSelf: 'flex-start' as const,
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: theme.spacing(1.5),
     marginBottom: theme.spacing(2.5),
-    paddingVertical: theme.spacing(0.5),
-    paddingHorizontal: theme.spacing(1),
-    borderRadius: theme.radius.sm,
+    paddingVertical: theme.spacing(1.75),
+    paddingLeft: theme.spacing(2),
+    paddingRight: theme.spacing(4),
+    borderRadius: theme.radius.pill,
     borderWidth: 2,
     borderColor: focused ? theme.colors.focusRing : 'transparent',
+    backgroundColor: theme.colors.accent,
+    shadowColor: theme.colors.accent,
+    shadowOpacity: focused ? 0.8 : 0.45,
+    shadowRadius: focused ? 20 : 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: focused ? 12 : 6,
+    transform: [{ scale: focused ? 1.05 : 1 }],
   }),
-  previewLink: (focused: boolean) => ({
-    fontSize: 18,
-    fontWeight: '600' as const,
-    color: focused ? theme.colors.textPrimary : theme.colors.accent,
-    textDecorationLine: 'underline' as const,
-  }),
+  previewIconBadge: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  previewIcon: {
+    fontSize: 15,
+    color: theme.colors.textPrimary,
+    marginLeft: 2,
+  },
+  previewLink: {
+    ...theme.typography.button,
+    fontSize: 19,
+    color: theme.colors.textPrimary,
+  },
   skeletonGap: {
     marginTop: theme.spacing(2.5),
   },
