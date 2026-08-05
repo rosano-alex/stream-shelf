@@ -1,5 +1,7 @@
 export interface Movie {
   id: string;
+  /** IMDb id (e.g. "tt1074638") — the lookup key for trailer providers. */
+  imdbId: string;
   railId: string;
   title: string;
   year: number;

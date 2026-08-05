@@ -68,12 +68,13 @@ describe('DetailsScreen', () => {
     );
   });
 
-  it('plays the MovieGlu trailer when one resolves', async () => {
+  it('passes the KinoCheck trailer key to the preview when one resolves', async () => {
     const trailers = {
       resolvePreview: jest.fn().mockResolvedValue({
-        source: 'movieglu',
-        videoUrl: 'https://trailer.movieglu.com/7772_high.mp4',
-        trailerName: 'Skyfall',
+        source: 'kinocheck',
+        videoUrl: 'https://example.com/fallback.mp4',
+        youtubeKey: 'VTnDYxwhSaI',
+        trailerName: 'Skyfall Trailer (2012)',
       }),
     };
     const navigation = fakeNavigation();
@@ -91,11 +92,12 @@ describe('DetailsScreen', () => {
     await waitFor(() =>
       expect(navigation.navigate).toHaveBeenCalledWith('Preview', {
         title: 'Skyfall',
-        videoUrl: 'https://trailer.movieglu.com/7772_high.mp4',
+        videoUrl: 'https://example.com/fallback.mp4',
+        youtubeKey: 'VTnDYxwhSaI',
       }),
     );
     expect(trailers.resolvePreview).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'skyfall' }),
+      expect.objectContaining({ id: 'skyfall', imdbId: 'tt1074638' }),
     );
   });
 

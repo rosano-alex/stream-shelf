@@ -12,6 +12,7 @@ export const RAILS: Rail[] = [
     "movies": [
       {
         "id": "iron-man",
+        "imdbId": "tt0371746",
         "railId": "marvel",
         "title": "Iron Man",
         "year": 2008,
@@ -23,6 +24,7 @@ export const RAILS: Rail[] = [
       },
       {
         "id": "the-avengers",
+        "imdbId": "tt0848228",
         "railId": "marvel",
         "title": "The Avengers",
         "year": 2012,
@@ -34,6 +36,7 @@ export const RAILS: Rail[] = [
       },
       {
         "id": "guardians-of-the-galaxy",
+        "imdbId": "tt2015381",
         "railId": "marvel",
         "title": "Guardians of the Galaxy",
         "year": 2014,
@@ -45,6 +48,7 @@ export const RAILS: Rail[] = [
       },
       {
         "id": "captain-america-the-winter-soldier",
+        "imdbId": "tt1843866",
         "railId": "marvel",
         "title": "Captain America: The Winter Soldier",
         "year": 2014,
@@ -56,6 +60,7 @@ export const RAILS: Rail[] = [
       },
       {
         "id": "doctor-strange",
+        "imdbId": "tt1211837",
         "railId": "marvel",
         "title": "Doctor Strange",
         "year": 2016,
@@ -67,6 +72,7 @@ export const RAILS: Rail[] = [
       },
       {
         "id": "thor-ragnarok",
+        "imdbId": "tt3501632",
         "railId": "marvel",
         "title": "Thor: Ragnarok",
         "year": 2017,
@@ -78,6 +84,7 @@ export const RAILS: Rail[] = [
       },
       {
         "id": "black-panther",
+        "imdbId": "tt1825683",
         "railId": "marvel",
         "title": "Black Panther",
         "year": 2018,
@@ -89,6 +96,7 @@ export const RAILS: Rail[] = [
       },
       {
         "id": "avengers-infinity-war",
+        "imdbId": "tt4154756",
         "railId": "marvel",
         "title": "Avengers: Infinity War",
         "year": 2018,
@@ -100,6 +108,7 @@ export const RAILS: Rail[] = [
       },
       {
         "id": "avengers-endgame",
+        "imdbId": "tt4154796",
         "railId": "marvel",
         "title": "Avengers: Endgame",
         "year": 2019,
@@ -111,6 +120,7 @@ export const RAILS: Rail[] = [
       },
       {
         "id": "spider-man-no-way-home",
+        "imdbId": "tt10872600",
         "railId": "marvel",
         "title": "Spider-Man: No Way Home",
         "year": 2021,
@@ -128,6 +138,7 @@ export const RAILS: Rail[] = [
     "movies": [
       {
         "id": "dr-no",
+        "imdbId": "tt0055928",
         "railId": "bond",
         "title": "Dr. No",
         "year": 1962,
@@ -139,6 +150,7 @@ export const RAILS: Rail[] = [
       },
       {
         "id": "goldfinger",
+        "imdbId": "tt0058150",
         "railId": "bond",
         "title": "Goldfinger",
         "year": 1964,
@@ -150,6 +162,7 @@ export const RAILS: Rail[] = [
       },
       {
         "id": "the-spy-who-loved-me",
+        "imdbId": "tt0076752",
         "railId": "bond",
         "title": "The Spy Who Loved Me",
         "year": 1977,
@@ -161,6 +174,7 @@ export const RAILS: Rail[] = [
       },
       {
         "id": "licence-to-kill",
+        "imdbId": "tt0097742",
         "railId": "bond",
         "title": "Licence to Kill",
         "year": 1989,
@@ -172,6 +186,7 @@ export const RAILS: Rail[] = [
       },
       {
         "id": "goldeneye",
+        "imdbId": "tt0113189",
         "railId": "bond",
         "title": "GoldenEye",
         "year": 1995,
@@ -183,6 +198,7 @@ export const RAILS: Rail[] = [
       },
       {
         "id": "casino-royale",
+        "imdbId": "tt0381061",
         "railId": "bond",
         "title": "Casino Royale",
         "year": 2006,
@@ -194,6 +210,7 @@ export const RAILS: Rail[] = [
       },
       {
         "id": "skyfall",
+        "imdbId": "tt1074638",
         "railId": "bond",
         "title": "Skyfall",
         "year": 2012,
@@ -205,6 +222,7 @@ export const RAILS: Rail[] = [
       },
       {
         "id": "spectre",
+        "imdbId": "tt2379713",
         "railId": "bond",
         "title": "Spectre",
         "year": 2015,
@@ -216,6 +234,7 @@ export const RAILS: Rail[] = [
       },
       {
         "id": "no-time-to-die",
+        "imdbId": "tt2382320",
         "railId": "bond",
         "title": "No Time to Die",
         "year": 2021,
@@ -233,6 +252,7 @@ export const RAILS: Rail[] = [
     "movies": [
       {
         "id": "harry-potter-and-the-philosophers-stone",
+        "imdbId": "tt0241527",
         "railId": "potter",
         "title": "Harry Potter and the Philosopher's Stone",
         "year": 2001,
@@ -244,6 +264,7 @@ export const RAILS: Rail[] = [
       },
       {
         "id": "harry-potter-and-the-chamber-of-secrets",
+        "imdbId": "tt0295297",
         "railId": "potter",
         "title": "Harry Potter and the Chamber of Secrets",
         "year": 2002,
@@ -255,6 +276,7 @@ export const RAILS: Rail[] = [
       },
       {
         "id": "harry-potter-and-the-prisoner-of-azkaban",
+        "imdbId": "tt0304141",
         "railId": "potter",
         "title": "Harry Potter and the Prisoner of Azkaban",
         "year": 2004,
@@ -266,6 +288,7 @@ export const RAILS: Rail[] = [
       },
       {
         "id": "harry-potter-and-the-goblet-of-fire",
+        "imdbId": "tt0330373",
         "railId": "potter",
         "title": "Harry Potter and the Goblet of Fire",
         "year": 2005,
@@ -277,6 +300,7 @@ export const RAILS: Rail[] = [
       },
       {
         "id": "harry-potter-and-the-order-of-the-phoenix",
+        "imdbId": "tt0373889",
         "railId": "potter",
         "title": "Harry Potter and the Order of the Phoenix",
         "year": 2007,
@@ -288,6 +312,7 @@ export const RAILS: Rail[] = [
       },
       {
         "id": "harry-potter-and-the-half-blood-prince",
+        "imdbId": "tt0417741",
         "railId": "potter",
         "title": "Harry Potter and the Half-Blood Prince",
         "year": 2009,
@@ -299,6 +324,7 @@ export const RAILS: Rail[] = [
       },
       {
         "id": "harry-potter-and-the-deathly-hallows-part-1",
+        "imdbId": "tt0926084",
         "railId": "potter",
         "title": "Harry Potter and the Deathly Hallows – Part 1",
         "year": 2010,
@@ -310,6 +336,7 @@ export const RAILS: Rail[] = [
       },
       {
         "id": "harry-potter-and-the-deathly-hallows-part-2",
+        "imdbId": "tt1201607",
         "railId": "potter",
         "title": "Harry Potter and the Deathly Hallows – Part 2",
         "year": 2011,

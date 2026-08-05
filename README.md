@@ -108,28 +108,28 @@ the list is still there.
 ## Movie previews
 
 Each detail screen has a **Show Movie Preview** link. Pressing it resolves
-the title's trailer through the **MovieGlu API**
-(`filmLiveSearch` by title → `filmDetails` for its trailer), then plays it
-fullscreen with
-[react-native-video](https://github.com/TheWidlarzGroup/react-native-video)
-(v6, tvOS/Android TV support) — MovieGlu serves directly streamable MP4
-trailers, so the same player works on every platform. The player has a
-buffering overlay, an error state with retry, auto-close when the clip
-ends, and an on-screen **Back** button (hardware Menu/Back works too).
+the title's real trailer through the **KinoCheck API**
+(`/movies?imdb_id=…`, trying English then German — KinoCheck's catalog is
+strongest in German). Every fixture movie carries its IMDb id (sourced
+from Wikidata) as the lookup key.
 
-Fallbacks: when MovieGlu has no match or the lookup fails, the bundled
-sample clip plays instead, so the preview never dead-ends. Every
-resolution step is logged — the debug panel shows exactly which path a
-preview took.
+KinoCheck trailers are YouTube-hosted, so playback is platform-aware:
 
-Notes on the MovieGlu setup (`src/api/trailers.ts`):
+- **Web** embeds the resolved YouTube trailer fullscreen — verified live
+  (the real No Time to Die trailer plays).
+- **TV OSes ship no web view** (tvOS has none at all), so native builds
+  play the bundled H.264 clip via
+  [react-native-video](https://github.com/TheWidlarzGroup/react-native-video)
+  (v6, tvOS/Android TV support) — as does any miss or lookup failure, so
+  the preview never dead-ends. The player has a buffering overlay, an
+  error state with retry, auto-close on end, and an on-screen **Back**
+  button (hardware Menu/Back works too).
 
-- The checked-in credentials are **sandbox** credentials (territory `XX`),
-  which serve MovieGlu's demo film dataset — real catalog titles won't
-  match until production credentials replace them in `MOVIEGLU_SANDBOX_CONFIG`.
-- The API does not send CORS headers, so lookups fail (and fall back)
-  when the app runs in a **browser**; native tvOS/Android TV builds are
-  unaffected.
+API notes (`src/api/trailers.ts`): native builds send the documented
+`X-Api-Key`/`X-Api-Host` headers; browser builds omit them because
+KinoCheck's CORS preflight rejects those header names — the keyless free
+tier serves the same data. Every resolution step is logged, so the debug
+panel shows exactly which path a preview took.
 
 ## Hidden debug panel
 

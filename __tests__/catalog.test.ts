@@ -25,6 +25,7 @@ describe('catalog service', () => {
       expect(movie.title).toBeTruthy();
       expect(movie.posterUrl).toMatch(/^https:\/\//);
       expect(movie.previewUrl).toMatch(/^https:\/\/.+\.mp4$/);
+      expect(movie.imdbId).toMatch(/^tt\d+$/);
       expect(movie.description.length).toBeGreaterThan(40);
       expect(movie.year).toBeGreaterThan(1950);
       expect(movie.runtimeMinutes).toBeGreaterThan(60);
