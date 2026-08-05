@@ -145,7 +145,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     fontFamily: 'Adventure',
     fontSize: 54,
     letterSpacing: 4,
-    color: theme.colors.textPrimary,
+    color: theme.colors.brandGreen,
   },
   brandAccent: {
     color: theme.colors.brandGreen,
