@@ -31,7 +31,7 @@ export const darkTheme = {
   },
   typography: {
     hero: { fontSize: 46, fontWeight: '800' as const, letterSpacing: 0.4 },
-    title: { fontSize: 22, fontWeight: '700' as const },
+    title: { fontSize: 24, fontWeight: '700' as const },
     railTitle: { fontSize: 22, fontWeight: '700' as const, letterSpacing: 0.3 },
     body: { fontSize: 17, fontWeight: '400' as const, lineHeight: 26 },
     caption: { fontSize: 14, fontWeight: '600' as const, letterSpacing: 1.1 },
@@ -40,7 +40,7 @@ export const darkTheme = {
   card: {
     posterWidth: 168,
     posterHeight: 252,
-    focusScale: 1.12,
+    focusScale: 1.07,
   },
 } as const;
 
