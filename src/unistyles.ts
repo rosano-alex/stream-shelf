@@ -16,7 +16,7 @@ export const darkTheme = {
     textTertiary: '#5E6472',
     accent: '#E50914',
     accentSoft: 'rgba(229, 9, 20, 0.16)',
-    brandMustard: '#E1AD01',
+    brandGreen: '#39FF14',
     focusRing: '#F4F5F7',
     skeletonBase: '#181B26',
     skeletonHighlight: '#232736',
