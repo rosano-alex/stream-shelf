@@ -2,15 +2,17 @@ import React from 'react';
 
 import { createCatalogService, type CatalogService } from '../src/api/catalog';
 import { ServicesProvider } from '../src/api/ServicesContext';
-import { createTrailerService, type TrailerService } from '../src/api/trailers';
+import type { TrailerService } from '../src/api/trailers';
 import { MyListProvider } from '../src/store/MyListContext';
 
 /** Zero-latency, never-failing catalog for deterministic UI tests. */
 export const instantCatalog = () =>
   createCatalogService({ minDelayMs: 0, maxDelayMs: 0, failureRate: 0 });
 
-/** Token-less trailer service: always resolves the bundled fallback clip. */
-export const fallbackTrailers = () => createTrailerService({ accessToken: undefined });
+/** Offline trailer service: always resolves the bundled fallback clip. */
+export const fallbackTrailers = (): TrailerService => ({
+  resolvePreview: async (movie) => ({ source: 'fallback', videoUrl: movie.previewUrl }),
+});
 
 export function Providers({
   catalog = instantCatalog(),

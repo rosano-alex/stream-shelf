@@ -108,28 +108,28 @@ the list is still there.
 ## Movie previews
 
 Each detail screen has a **Show Movie Preview** link. Pressing it resolves
-the title's real trailer through TMDB using
-[tmdb-ts](https://github.com/blakejoy/tmdb-ts) (search by title + year →
-pick the best official YouTube trailer), then opens fullscreen playback:
+the title's trailer through the **MovieGlu API**
+(`filmLiveSearch` by title → `filmDetails` for its trailer), then plays it
+fullscreen with
+[react-native-video](https://github.com/TheWidlarzGroup/react-native-video)
+(v6, tvOS/Android TV support) — MovieGlu serves directly streamable MP4
+trailers, so the same player works on every platform. The player has a
+buffering overlay, an error state with retry, auto-close when the clip
+ends, and an on-screen **Back** button (hardware Menu/Back works too).
 
-- **TMDB trailer found** → embedded YouTube player on platforms that can
-  render one (web). TV OSes ship no web view (tvOS has none at all), so
-  YouTube-hosted trailers cannot play there and the bundled clip is used.
-- **No token / no match / lookup failure / TV platform** → the bundled
-  H.264 sample clip plays via
-  [react-native-video](https://github.com/TheWidlarzGroup/react-native-video)
-  (v6, tvOS/Android TV support), with buffering overlay, error state with
-  retry, auto-close when the clip ends, and an on-screen **Back** button
-  (hardware Menu/Back works too).
+Fallbacks: when MovieGlu has no match or the lookup fails, the bundled
+sample clip plays instead, so the preview never dead-ends. Every
+resolution step is logged — the debug panel shows exactly which path a
+preview took.
 
-To enable TMDB lookups, supply a TMDB v4 read access token at build time:
+Notes on the MovieGlu setup (`src/api/trailers.ts`):
 
-```bash
-EXPO_PUBLIC_TMDB_ACCESS_TOKEN=your-token npm run web
-```
-
-Every resolution step is logged, so the debug panel shows exactly which
-path a preview took.
+- The checked-in credentials are **sandbox** credentials (territory `XX`),
+  which serve MovieGlu's demo film dataset — real catalog titles won't
+  match until production credentials replace them in `MOVIEGLU_SANDBOX_CONFIG`.
+- The API does not send CORS headers, so lookups fail (and fall back)
+  when the app runs in a **browser**; native tvOS/Android TV builds are
+  unaffected.
 
 ## Hidden debug panel
 

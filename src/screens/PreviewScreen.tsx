@@ -5,7 +5,6 @@ import Video from 'react-native-video';
 
 import { FocusButton } from '../components/FocusButton';
 import { ErrorState } from '../components/StateViews';
-import { YOUTUBE_EMBED_SUPPORTED, YouTubeEmbed } from '../components/YouTubeEmbed';
 import { logger } from '../logging/logger';
 import type { RootScreenProps } from '../navigation/types';
 
@@ -15,13 +14,10 @@ import type { RootScreenProps } from '../navigation/types';
  * remote an explicit, focusable exit as well.
  */
 export function PreviewScreen({ route, navigation }: RootScreenProps<'Preview'>) {
-  const { title, videoUrl, youtubeKey } = route.params;
+  const { title, videoUrl } = route.params;
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [attempt, setAttempt] = useState(0);
-  // TMDB trailers are YouTube-hosted; embed where the platform allows,
-  // otherwise play the bundled clip through react-native-video.
-  const useYouTube = Boolean(youtubeKey) && YOUTUBE_EMBED_SUPPORTED;
 
   useEffect(() => {
     logger.info('player', `Preview started: "${title}"`);
@@ -55,24 +51,20 @@ export function PreviewScreen({ route, navigation }: RootScreenProps<'Preview'>)
 
   return (
     <View style={styles.root}>
-      {useYouTube ? (
-        <YouTubeEmbed videoKey={youtubeKey!} />
-      ) : (
-        <Video
-          key={attempt}
-          source={{ uri: videoUrl }}
-          style={styles.video}
-          controls
-          resizeMode="contain"
-          onLoad={() => setLoading(false)}
-          onError={(event) => {
-            logger.error('player', `Preview failed for "${title}"`, event);
-            setError(true);
-          }}
-          onEnd={goBack}
-          testID="video-player"
-        />
-      )}
+      <Video
+        key={attempt}
+        source={{ uri: videoUrl }}
+        style={styles.video}
+        controls
+        resizeMode="contain"
+        onLoad={() => setLoading(false)}
+        onError={(event) => {
+          logger.error('player', `Preview failed for "${title}"`, event);
+          setError(true);
+        }}
+        onEnd={goBack}
+        testID="video-player"
+      />
 
       <View style={styles.topBar} pointerEvents="box-none">
         <Text style={styles.title} numberOfLines={1}>
@@ -81,7 +73,7 @@ export function PreviewScreen({ route, navigation }: RootScreenProps<'Preview'>)
         <FocusButton label="‹ Back" variant="secondary" onPress={goBack} testID="preview-back" />
       </View>
 
-      {loading && !useYouTube && (
+      {loading && (
         <View style={styles.loadingOverlay} pointerEvents="none" testID="preview-loading">
           <ActivityIndicator size="large" color="#F4F5F7" />
           <Text style={styles.loadingText}>Loading preview…</Text>

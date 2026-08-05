@@ -78,13 +78,12 @@ export function DetailsScreen({ route, navigation }: RootScreenProps<'Details'>)
             if (resolvingPreview) return;
             setResolvingPreview(true);
             try {
-              // tmdb-ts resolves the real trailer; falls back to the bundled
-              // clip when TMDB is unavailable.
+              // MovieGlu resolves the real trailer; falls back to the
+              // bundled clip when unavailable.
               const preview = await trailers.resolvePreview(state.movie);
               navigation.navigate('Preview', {
                 title: state.movie.title,
                 videoUrl: preview.videoUrl,
-                ...(preview.youtubeKey ? { youtubeKey: preview.youtubeKey } : {}),
               });
             } finally {
               setResolvingPreview(false);
