@@ -29,7 +29,7 @@ export function MovieCard({
     setFocused(true);
     onFocusMovie?.(movie);
     Animated.spring(scale, {
-      toValue: 1.12,
+      toValue: 1.18,
       useNativeDriver: true,
       speed: 24,
       bounciness: 5,
@@ -47,6 +47,8 @@ export function MovieCard({
       hasTVPreferredFocus={hasTVPreferredFocus}
       onFocus={handleFocus}
       onBlur={handleBlur}
+      onHoverIn={handleFocus}
+      onHoverOut={handleBlur}
       onPress={() => onPress(movie)}
       accessibilityRole="button"
       accessibilityLabel={`${movie.title}, ${movie.year}`}
@@ -81,13 +83,14 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: 12,
     overflow: 'hidden' as const,
     borderWidth: 3,
-    borderColor: focused ? theme.colors.focusRing : 'transparent',
+    borderColor: focused ? theme.colors.accent : 'transparent',
     backgroundColor: theme.colors.surface,
-    shadowColor: '#000',
-    shadowOpacity: focused ? 0.7 : 0.35,
-    shadowRadius: focused ? 18 : 8,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: focused ? 12 : 4,
+    // Hot pink halo when focused; quiet black drop shadow otherwise.
+    shadowColor: focused ? theme.colors.accent : '#000',
+    shadowOpacity: focused ? 0.9 : 0.35,
+    shadowRadius: focused ? 26 : 8,
+    shadowOffset: { width: 0, height: focused ? 0 : 8 },
+    elevation: focused ? 14 : 4,
   }),
   poster: {
     width: '100%',
