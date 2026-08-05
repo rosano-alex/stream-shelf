@@ -47,6 +47,8 @@ export function RootNavigator() {
     <NavigationContainer
       ref={navigationRef}
       theme={navigationTheme}
+      // Keep the app title on the browser tab instead of the route name.
+      documentTitle={{ formatter: () => 'Stream Shelf!' }}
       onReady={logCurrentScreen}
       onStateChange={logCurrentScreen}
     >
