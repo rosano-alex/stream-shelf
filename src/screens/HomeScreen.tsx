@@ -51,7 +51,7 @@ export function HomeScreen({ navigation }: RootScreenProps<'Home'>) {
     <View style={styles.root}>
       <View style={styles.header}>
         <Text style={styles.brand}>
-          Stream <Text style={styles.brandAccent}>Shelf!</Text>
+          Stream <Text style={styles.brandAccent}>Shelf</Text>!
         </Text>
         <FocusButton
           label={items.length > 0 ? `My List (${items.length})` : 'My List'}
@@ -143,7 +143,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     // Custom display face ships a single weight; setting fontWeight would
     // knock Android back to the system font.
     fontFamily: 'Adventure',
-    fontSize: 54,
+    fontSize: 68,
     letterSpacing: 4,
     color: theme.colors.textPrimary,
   },

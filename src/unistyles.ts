@@ -31,7 +31,7 @@ export const darkTheme = {
   },
   typography: {
     hero: { fontSize: 46, fontWeight: '800' as const, letterSpacing: 0.4 },
-    title: { fontSize: 28, fontWeight: '700' as const },
+    title: { fontSize: 22, fontWeight: '700' as const },
     railTitle: { fontSize: 22, fontWeight: '700' as const, letterSpacing: 0.3 },
     body: { fontSize: 17, fontWeight: '400' as const, lineHeight: 26 },
     caption: { fontSize: 14, fontWeight: '600' as const, letterSpacing: 1.1 },
@@ -56,8 +56,8 @@ type AppThemes = { dark: typeof darkTheme };
 type AppBreakpoints = typeof breakpoints;
 
 declare module 'react-native-unistyles' {
-  export interface UnistylesThemes extends AppThemes {}
-  export interface UnistylesBreakpoints extends AppBreakpoints {}
+  export interface UnistylesThemes extends AppThemes { }
+  export interface UnistylesBreakpoints extends AppBreakpoints { }
 }
 
 StyleSheet.configure({
