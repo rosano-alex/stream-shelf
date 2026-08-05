@@ -55,6 +55,17 @@ describe('DetailsScreen', () => {
     });
   });
 
+  it('opens the fullscreen preview from the Show Movie Preview link', async () => {
+    const { findByTestId, navigation } = renderDetails('skyfall');
+
+    fireEvent.press(await findByTestId('show-preview'));
+
+    expect(navigation.navigate).toHaveBeenCalledWith('Preview', {
+      title: 'Skyfall',
+      videoUrl: expect.stringMatching(/^https:\/\/.+\.mp4$/),
+    });
+  });
+
   it('shows the error experience for an unknown movie', async () => {
     const { findByTestId } = renderDetails('nope');
 

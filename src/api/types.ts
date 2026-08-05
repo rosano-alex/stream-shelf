@@ -6,6 +6,8 @@ export interface Movie {
   runtimeMinutes: number;
   certificate: string;
   posterUrl: string;
+  /** Streamable trailer/preview clip. */
+  previewUrl: string;
   description: string;
 }
 

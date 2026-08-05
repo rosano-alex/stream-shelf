@@ -105,6 +105,17 @@ persists on every change, never lets the pre-hydration empty state clobber a
 saved list, and survives corrupt storage by starting fresh. Restart the app;
 the list is still there.
 
+## Movie previews
+
+Each detail screen has a **Show Movie Preview** link that plays the title's
+preview clip fullscreen via
+[react-native-video](https://github.com/TheWidlarzGroup/react-native-video)
+(v6, which also supports tvOS/Android TV). The player shows a loading
+overlay while buffering, an error state with retry if playback fails,
+pops back automatically when the clip ends, and has an on-screen **Back**
+button (the hardware Menu/Back button works too). Fixture `previewUrl`s
+point at public H.264 sample clips standing in for real trailers.
+
 ## Hidden debug panel
 
 Press **stop · stop · play · play** on the remote to open the Diagnostics

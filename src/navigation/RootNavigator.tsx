@@ -10,6 +10,7 @@ import { logger } from '../logging/logger';
 import { DetailsScreen } from '../screens/DetailsScreen';
 import { HomeScreen } from '../screens/HomeScreen';
 import { MyListScreen } from '../screens/MyListScreen';
+import { PreviewScreen } from '../screens/PreviewScreen';
 import { darkTheme } from '../unistyles';
 import type { RootStackParamList } from './types';
 
@@ -58,6 +59,7 @@ export function RootNavigator() {
         <Stack.Screen name="Home" component={HomeScreen} />
         <Stack.Screen name="Details" component={DetailsScreen} />
         <Stack.Screen name="MyList" component={MyListScreen} />
+        <Stack.Screen name="Preview" component={PreviewScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

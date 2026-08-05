@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useState } from 'react';
-import { Image, ScrollView, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
 import { useCatalog } from '../api/ServicesContext';
@@ -71,6 +71,12 @@ export function DetailsScreen({ route, navigation }: RootScreenProps<'Details'>)
           saved={isSaved(state.movie.id)}
           onToggleSaved={() => toggle(state.movie)}
           onBack={() => navigation.goBack()}
+          onShowPreview={() =>
+            navigation.navigate('Preview', {
+              title: state.movie.title,
+              videoUrl: state.movie.previewUrl,
+            })
+          }
         />
       )}
     </View>
@@ -82,11 +88,13 @@ function MovieDetails({
   saved,
   onToggleSaved,
   onBack,
+  onShowPreview,
 }: {
   movie: Movie;
   saved: boolean;
   onToggleSaved: () => void;
   onBack: () => void;
+  onShowPreview: () => void;
 }) {
   return (
     <View style={styles.body}>
@@ -123,6 +131,8 @@ function MovieDetails({
           <Text style={styles.description}>{movie.description}</Text>
         </ScrollView>
 
+        <PreviewLink onPress={onShowPreview} />
+
         <View style={styles.actions}>
           <FocusButton
             label={saved ? 'Remove from My List' : 'Add to My List'}
@@ -135,6 +145,24 @@ function MovieDetails({
         </View>
       </View>
     </View>
+  );
+}
+
+/** Link-styled focusable action: underlined, brightens and rings on focus. */
+function PreviewLink({ onPress }: { onPress: () => void }) {
+  const [focused, setFocused] = useState(false);
+  return (
+    <Pressable
+      focusable
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      onPress={onPress}
+      accessibilityRole="link"
+      testID="show-preview"
+      style={styles.previewLinkWrap(focused)}
+    >
+      <Text style={styles.previewLink(focused)}>▶  Show Movie Preview</Text>
+    </Pressable>
   );
 }
 
@@ -229,6 +257,21 @@ const styles = StyleSheet.create((theme, rt) => ({
     flexDirection: 'row',
     gap: theme.spacing(2),
   },
+  previewLinkWrap: (focused: boolean) => ({
+    alignSelf: 'flex-start' as const,
+    marginBottom: theme.spacing(2.5),
+    paddingVertical: theme.spacing(0.5),
+    paddingHorizontal: theme.spacing(1),
+    borderRadius: theme.radius.sm,
+    borderWidth: 2,
+    borderColor: focused ? theme.colors.focusRing : 'transparent',
+  }),
+  previewLink: (focused: boolean) => ({
+    fontSize: 18,
+    fontWeight: '600' as const,
+    color: focused ? theme.colors.textPrimary : theme.colors.accent,
+    textDecorationLine: 'underline' as const,
+  }),
   skeletonGap: {
     marginTop: theme.spacing(2.5),
   },

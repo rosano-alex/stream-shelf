@@ -12,3 +12,12 @@ jest.mock('expo-linear-gradient', () => {
   const { View } = require('react-native');
   return { LinearGradient: View };
 });
+
+// Native video player becomes a prop-forwarding view so tests can inspect
+// the source and drive onLoad/onError/onEnd by hand.
+jest.mock('react-native-video', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  const MockVideo = (props) => React.createElement(View, props);
+  return { __esModule: true, default: MockVideo };
+});
