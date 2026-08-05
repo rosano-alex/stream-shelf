@@ -51,7 +51,7 @@ export function HomeScreen({ navigation }: RootScreenProps<'Home'>) {
     <View style={styles.root}>
       <View style={styles.header}>
         <Text style={styles.brand}>
-          STREAM<Text style={styles.brandAccent}>·SHELF</Text>
+          Stream <Text style={styles.brandAccent}>Shelf!</Text>
         </Text>
         <FocusButton
           label={items.length > 0 ? `My List (${items.length})` : 'My List'}
