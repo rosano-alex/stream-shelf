@@ -148,7 +148,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     color: theme.colors.textPrimary,
   },
   brandAccent: {
-    color: theme.colors.accent,
+    color: theme.colors.brandMustard,
   },
   scroll: {
     flex: 1,
