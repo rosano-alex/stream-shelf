@@ -1,12 +1,16 @@
 import React, { createContext, useContext } from 'react';
 
+import { withInstrumentation } from '../logging/instrumentedCatalog';
 import { catalog, type CatalogService } from './catalog';
 
 /**
  * Dependency-injection seam for the data layer: the app uses the real
- * simulated catalog, tests inject a deterministic one.
+ * simulated catalog (instrumented so the debug panel sees every request),
+ * tests inject a deterministic one.
  */
-const ServicesContext = createContext<CatalogService>(catalog);
+const instrumentedCatalog = withInstrumentation(catalog);
+
+const ServicesContext = createContext<CatalogService>(instrumentedCatalog);
 
 export function ServicesProvider({
   catalog: catalogOverride,
@@ -16,7 +20,7 @@ export function ServicesProvider({
   children: React.ReactNode;
 }) {
   return (
-    <ServicesContext.Provider value={catalogOverride ?? catalog}>
+    <ServicesContext.Provider value={catalogOverride ?? instrumentedCatalog}>
       {children}
     </ServicesContext.Provider>
   );

@@ -1,7 +1,12 @@
-import { DarkTheme, NavigationContainer } from '@react-navigation/native';
+import {
+  DarkTheme,
+  NavigationContainer,
+  createNavigationContainerRef,
+} from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import React from 'react';
 
+import { logger } from '../logging/logger';
 import { DetailsScreen } from '../screens/DetailsScreen';
 import { HomeScreen } from '../screens/HomeScreen';
 import { MyListScreen } from '../screens/MyListScreen';
@@ -9,6 +14,16 @@ import { darkTheme } from '../unistyles';
 import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
+
+const navigationRef = createNavigationContainerRef<RootStackParamList>();
+
+function logCurrentScreen() {
+  const route = navigationRef.getCurrentRoute();
+  if (route) {
+    const params = route.params ? ` ${JSON.stringify(route.params)}` : '';
+    logger.info('navigation', `Screen: ${route.name}${params}`);
+  }
+}
 
 const navigationTheme = {
   ...DarkTheme,
@@ -28,7 +43,12 @@ const navigationTheme = {
  */
 export function RootNavigator() {
   return (
-    <NavigationContainer theme={navigationTheme}>
+    <NavigationContainer
+      ref={navigationRef}
+      theme={navigationTheme}
+      onReady={logCurrentScreen}
+      onStateChange={logCurrentScreen}
+    >
       <Stack.Navigator
         screenOptions={{
           headerShown: false,

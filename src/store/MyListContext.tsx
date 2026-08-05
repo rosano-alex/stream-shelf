@@ -10,6 +10,7 @@ import React, {
 } from 'react';
 
 import type { Movie } from '../api/types';
+import { logger } from '../logging/logger';
 
 export const MY_LIST_STORAGE_KEY = '@streamshelf/my-list/v1';
 
@@ -39,10 +40,14 @@ export function MyListProvider({ children }: { children: React.ReactNode }) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed)) {
             setItems(parsed);
+            logger.info('my-list', `Hydrated ${parsed.length} saved title(s) from storage`);
           }
+        } else if (!cancelled) {
+          logger.info('my-list', 'No saved list in storage; starting empty');
         }
-      } catch {
+      } catch (error) {
         // A corrupt list should never block the app; start fresh instead.
+        logger.warn('my-list', 'Stored list was unreadable; starting fresh', error);
       } finally {
         if (!cancelled) {
           hydratedRef.current = true;
@@ -59,8 +64,9 @@ export function MyListProvider({ children }: { children: React.ReactNode }) {
     // Persist only after hydration so the initial empty state can never
     // clobber a previously saved list.
     if (!hydratedRef.current) return;
-    AsyncStorage.setItem(MY_LIST_STORAGE_KEY, JSON.stringify(items)).catch(() => {
+    AsyncStorage.setItem(MY_LIST_STORAGE_KEY, JSON.stringify(items)).catch((error) => {
       // Persistence is best-effort; the in-memory list stays authoritative.
+      logger.warn('my-list', 'Failed to persist list to storage', error);
     });
   }, [items, isHydrated]);
 
@@ -69,13 +75,21 @@ export function MyListProvider({ children }: { children: React.ReactNode }) {
     [items],
   );
 
-  const toggle = useCallback((movie: Movie) => {
-    setItems((current) =>
-      current.some((item) => item.id === movie.id)
-        ? current.filter((item) => item.id !== movie.id)
-        : [movie, ...current],
-    );
-  }, []);
+  const toggle = useCallback(
+    (movie: Movie) => {
+      const removing = items.some((item) => item.id === movie.id);
+      logger.info(
+        'my-list',
+        `${removing ? 'Removed' : 'Added'} "${movie.title}" ${removing ? 'from' : 'to'} My List`,
+      );
+      setItems((current) =>
+        current.some((item) => item.id === movie.id)
+          ? current.filter((item) => item.id !== movie.id)
+          : [movie, ...current],
+      );
+    },
+    [items],
+  );
 
   const remove = useCallback((movieId: string) => {
     setItems((current) => current.filter((item) => item.id !== movieId));
