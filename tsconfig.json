@@ -1,0 +1,9 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "types": ["jest"]
+  },
+  "include": ["App.tsx", "src/**/*", "__tests__/**/*", "jest/**/*"],
+  "exclude": ["node_modules"]
+}

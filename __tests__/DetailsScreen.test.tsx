@@ -1,0 +1,63 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import React from 'react';
+
+import { MY_LIST_STORAGE_KEY } from '../src/store/MyListContext';
+import { DetailsScreen } from '../src/screens/DetailsScreen';
+import { Providers, fakeNavigation } from './testUtils';
+
+const renderDetails = (movieId: string) => {
+  const navigation = fakeNavigation();
+  const utils = render(
+    <Providers>
+      <DetailsScreen
+        navigation={navigation}
+        route={{ key: 'details', name: 'Details', params: { movieId } } as any}
+      />
+    </Providers>,
+  );
+  return { ...utils, navigation };
+};
+
+describe('DetailsScreen', () => {
+  beforeEach(() => {
+    (AsyncStorage as any).clear();
+  });
+
+  it('shows a skeleton, then artwork, description, and metadata', async () => {
+    const { getByTestId, findByText, findByTestId } = renderDetails('skyfall');
+
+    expect(getByTestId('details-skeleton')).toBeTruthy();
+
+    await findByText('Skyfall');
+    await findByText('2h 23m'); // 143 minutes formatted for humans
+    await findByText('PG-13');
+    await findByText(/twenty-third in the James Bond series/); // description text
+    expect((await findByTestId('details-poster')).props.source.uri).
+      toMatch(/^https:\/\//);
+  });
+
+  it('adds and removes the movie from My List, persisting each change', async () => {
+    const { findByText, getByTestId } = renderDetails('skyfall');
+
+    await findByText('Add to My List');
+    fireEvent.press(getByTestId('toggle-my-list'));
+
+    await findByText('Remove from My List');
+    await waitFor(async () => {
+      expect(await AsyncStorage.getItem(MY_LIST_STORAGE_KEY)).toContain('skyfall');
+    });
+
+    fireEvent.press(getByTestId('toggle-my-list'));
+    await findByText('Add to My List');
+    await waitFor(async () => {
+      expect(await AsyncStorage.getItem(MY_LIST_STORAGE_KEY)).not.toContain('skyfall');
+    });
+  });
+
+  it('shows the error experience for an unknown movie', async () => {
+    const { findByTestId } = renderDetails('nope');
+
+    expect(await findByTestId('error-state')).toBeTruthy();
+  });
+});
