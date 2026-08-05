@@ -68,7 +68,7 @@ describe('DetailsScreen', () => {
     );
   });
 
-  it('passes the KinoCheck trailer key to the preview when one resolves', async () => {
+  it('always hands the preview a directly streamable URL for react-native-video', async () => {
     const trailers = {
       resolvePreview: jest.fn().mockResolvedValue({
         source: 'kinocheck',
@@ -89,11 +89,11 @@ describe('DetailsScreen', () => {
 
     fireEvent.press(await findByTestId('show-preview'));
 
+    // Only the streamable videoUrl travels to the player — never a YouTube key.
     await waitFor(() =>
       expect(navigation.navigate).toHaveBeenCalledWith('Preview', {
         title: 'Skyfall',
         videoUrl: 'https://example.com/fallback.mp4',
-        youtubeKey: 'VTnDYxwhSaI',
       }),
     );
     expect(trailers.resolvePreview).toHaveBeenCalledWith(

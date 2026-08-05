@@ -84,7 +84,6 @@ export function DetailsScreen({ route, navigation }: RootScreenProps<'Details'>)
               navigation.navigate('Preview', {
                 title: state.movie.title,
                 videoUrl: preview.videoUrl,
-                ...(preview.youtubeKey ? { youtubeKey: preview.youtubeKey } : {}),
               });
             } finally {
               setResolvingPreview(false);

@@ -113,17 +113,15 @@ the title's real trailer through the **KinoCheck API**
 strongest in German). Every fixture movie carries its IMDb id (sourced
 from Wikidata) as the lookup key.
 
-KinoCheck trailers are YouTube-hosted, so playback is platform-aware:
-
-- **Web** embeds the resolved YouTube trailer fullscreen — verified live
-  (the real No Time to Die trailer plays).
-- **TV OSes ship no web view** (tvOS has none at all), so native builds
-  play the bundled H.264 clip via
-  [react-native-video](https://github.com/TheWidlarzGroup/react-native-video)
-  (v6, tvOS/Android TV support) — as does any miss or lookup failure, so
-  the preview never dead-ends. The player has a buffering overlay, an
-  error state with retry, auto-close on end, and an on-screen **Back**
-  button (hardware Menu/Back works too).
+Playback always uses
+[react-native-video](https://github.com/TheWidlarzGroup/react-native-video)
+(v6, tvOS/Android TV support) on every platform. Because KinoCheck's
+trailers are YouTube-hosted and react-native-video streams direct media
+URLs (not YouTube pages), the player plays the bundled H.264 clip carried
+by each movie's `previewUrl`; the KinoCheck resolution is logged so the
+debug panel shows what was found. The player has a buffering overlay, an
+error state with retry, auto-close on end, and an on-screen **Back**
+button (hardware Menu/Back works too).
 
 API notes (`src/api/trailers.ts`): native builds send the documented
 `X-Api-Key`/`X-Api-Host` headers; browser builds omit them because

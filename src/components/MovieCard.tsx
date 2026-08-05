@@ -29,10 +29,10 @@ export function MovieCard({
     setFocused(true);
     onFocusMovie?.(movie);
     Animated.spring(scale, {
-      toValue: 1.18,
+      toValue: 1.05,
       useNativeDriver: true,
-      speed: 24,
-      bounciness: 5,
+      speed: 20,
+      bounciness: 3,
     }).start();
   }, [movie, onFocusMovie, scale]);
 
