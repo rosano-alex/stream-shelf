@@ -4,6 +4,7 @@ import { View } from 'react-native';
 
 import { ServicesProvider } from './api/ServicesContext';
 import { DebugPanel } from './debug/DebugPanel';
+import { useDebugPanelTrigger } from './debug/useDebugPanelTrigger';
 import { logger } from './logging/logger';
 import { perfMonitor } from './logging/performance';
 import { RootNavigator } from './navigation/RootNavigator';
@@ -17,6 +18,11 @@ export function AppRoot() {
     perfMonitor.start();
     return () => perfMonitor.stop();
   }, []);
+
+  useDebugPanelTrigger(() => {
+    logger.info('debug', 'Debug panel opened via remote sequence');
+    setDebugVisible(true);
+  });
 
   const closeDebugPanel = () => {
     logger.info('debug', 'Debug panel closed');

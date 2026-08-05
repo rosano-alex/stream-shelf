@@ -105,6 +105,26 @@ persists on every change, never lets the pre-hydration empty state clobber a
 saved list, and survives corrupt storage by starting fresh. Restart the app;
 the list is still there.
 
+## Hidden debug panel
+
+Press **stop · stop · play · play** on the remote to open the Diagnostics
+overlay (the Siri remote has no stop button, so on tvOS press play/pause
+four times; on web dev builds the `S` and `P` keys stand in). It has three
+tabs and a **Close** button, all remote-navigable:
+
+- **Logs** — the logging framework's ring buffer, live, newest first, with
+  `HH:MM:SS.mmm` timestamps, color-coded levels, and subsystem tags. The app
+  logs the important events: startup, screen changes, catalog request
+  lifecycle, and My List changes.
+- **Network** — just the network errors (failed catalog requests).
+- **Performance** — live metrics: uptime, JS frame rate (current / 60 s
+  average / minimum) sampled via `requestAnimationFrame`, and catalog request
+  stats (total, failure rate, average and last latency).
+
+The logging framework itself (`src/logging/logger.ts`) is a small structured
+logger: leveled + tagged + timestamped entries in a ring buffer with a
+subscription API, mirrored to the console in dev builds.
+
 ## Tests
 
 `npm test` — 22 tests across 5 suites, covering the behavior that matters:
