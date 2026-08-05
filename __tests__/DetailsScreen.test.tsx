@@ -60,10 +60,45 @@ describe('DetailsScreen', () => {
 
     fireEvent.press(await findByTestId('show-preview'));
 
-    expect(navigation.navigate).toHaveBeenCalledWith('Preview', {
-      title: 'Skyfall',
-      videoUrl: expect.stringMatching(/^https:\/\/.+\.mp4$/),
-    });
+    await waitFor(() =>
+      expect(navigation.navigate).toHaveBeenCalledWith('Preview', {
+        title: 'Skyfall',
+        videoUrl: expect.stringMatching(/^https:\/\/.+\.mp4$/),
+      }),
+    );
+  });
+
+  it('passes the TMDB trailer key to the preview when one resolves', async () => {
+    const trailers = {
+      resolvePreview: jest.fn().mockResolvedValue({
+        source: 'tmdb',
+        videoUrl: 'https://example.com/fallback.mp4',
+        youtubeKey: 'yt-key-1',
+        trailerName: 'Official Trailer',
+      }),
+    };
+    const navigation = fakeNavigation();
+    const { findByTestId } = render(
+      <Providers trailers={trailers}>
+        <DetailsScreen
+          navigation={navigation}
+          route={{ key: 'details', name: 'Details', params: { movieId: 'skyfall' } } as any}
+        />
+      </Providers>,
+    );
+
+    fireEvent.press(await findByTestId('show-preview'));
+
+    await waitFor(() =>
+      expect(navigation.navigate).toHaveBeenCalledWith('Preview', {
+        title: 'Skyfall',
+        videoUrl: 'https://example.com/fallback.mp4',
+        youtubeKey: 'yt-key-1',
+      }),
+    );
+    expect(trailers.resolvePreview).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'skyfall' }),
+    );
   });
 
   it('shows the error experience for an unknown movie', async () => {

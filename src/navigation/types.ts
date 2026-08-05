@@ -4,7 +4,7 @@ export type RootStackParamList = {
   Home: undefined;
   Details: { movieId: string };
   MyList: undefined;
-  Preview: { title: string; videoUrl: string };
+  Preview: { title: string; videoUrl: string; youtubeKey?: string };
 };
 
 export type RootScreenProps<T extends keyof RootStackParamList> = NativeStackScreenProps<

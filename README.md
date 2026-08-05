@@ -107,14 +107,29 @@ the list is still there.
 
 ## Movie previews
 
-Each detail screen has a **Show Movie Preview** link that plays the title's
-preview clip fullscreen via
-[react-native-video](https://github.com/TheWidlarzGroup/react-native-video)
-(v6, which also supports tvOS/Android TV). The player shows a loading
-overlay while buffering, an error state with retry if playback fails,
-pops back automatically when the clip ends, and has an on-screen **Back**
-button (the hardware Menu/Back button works too). Fixture `previewUrl`s
-point at public H.264 sample clips standing in for real trailers.
+Each detail screen has a **Show Movie Preview** link. Pressing it resolves
+the title's real trailer through TMDB using
+[tmdb-ts](https://github.com/blakejoy/tmdb-ts) (search by title + year →
+pick the best official YouTube trailer), then opens fullscreen playback:
+
+- **TMDB trailer found** → embedded YouTube player on platforms that can
+  render one (web). TV OSes ship no web view (tvOS has none at all), so
+  YouTube-hosted trailers cannot play there and the bundled clip is used.
+- **No token / no match / lookup failure / TV platform** → the bundled
+  H.264 sample clip plays via
+  [react-native-video](https://github.com/TheWidlarzGroup/react-native-video)
+  (v6, tvOS/Android TV support), with buffering overlay, error state with
+  retry, auto-close when the clip ends, and an on-screen **Back** button
+  (hardware Menu/Back works too).
+
+To enable TMDB lookups, supply a TMDB v4 read access token at build time:
+
+```bash
+EXPO_PUBLIC_TMDB_ACCESS_TOKEN=your-token npm run web
+```
+
+Every resolution step is logged, so the debug panel shows exactly which
+path a preview took.
 
 ## Hidden debug panel
 

@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
-import { useCatalog } from '../api/ServicesContext';
+import { useCatalog, useTrailers } from '../api/ServicesContext';
 import type { Movie } from '../api/types';
 import { FocusButton } from '../components/FocusButton';
 import { SkeletonBlock } from '../components/Skeleton';
@@ -26,8 +26,10 @@ const RAIL_LABELS: Record<string, string> = {
 export function DetailsScreen({ route, navigation }: RootScreenProps<'Details'>) {
   const { movieId } = route.params;
   const catalog = useCatalog();
+  const trailers = useTrailers();
   const { isSaved, toggle } = useMyList();
   const [state, setState] = useState<LoadState>({ status: 'loading' });
+  const [resolvingPreview, setResolvingPreview] = useState(false);
 
   const load = useCallback(async () => {
     setState({ status: 'loading' });
@@ -71,12 +73,23 @@ export function DetailsScreen({ route, navigation }: RootScreenProps<'Details'>)
           saved={isSaved(state.movie.id)}
           onToggleSaved={() => toggle(state.movie)}
           onBack={() => navigation.goBack()}
-          onShowPreview={() =>
-            navigation.navigate('Preview', {
-              title: state.movie.title,
-              videoUrl: state.movie.previewUrl,
-            })
-          }
+          resolvingPreview={resolvingPreview}
+          onShowPreview={async () => {
+            if (resolvingPreview) return;
+            setResolvingPreview(true);
+            try {
+              // tmdb-ts resolves the real trailer; falls back to the bundled
+              // clip when TMDB is unavailable.
+              const preview = await trailers.resolvePreview(state.movie);
+              navigation.navigate('Preview', {
+                title: state.movie.title,
+                videoUrl: preview.videoUrl,
+                ...(preview.youtubeKey ? { youtubeKey: preview.youtubeKey } : {}),
+              });
+            } finally {
+              setResolvingPreview(false);
+            }
+          }}
         />
       )}
     </View>
@@ -89,12 +102,14 @@ function MovieDetails({
   onToggleSaved,
   onBack,
   onShowPreview,
+  resolvingPreview,
 }: {
   movie: Movie;
   saved: boolean;
   onToggleSaved: () => void;
   onBack: () => void;
   onShowPreview: () => void;
+  resolvingPreview: boolean;
 }) {
   return (
     <View style={styles.body}>
@@ -131,7 +146,7 @@ function MovieDetails({
           <Text style={styles.description}>{movie.description}</Text>
         </ScrollView>
 
-        <PreviewLink onPress={onShowPreview} />
+        <PreviewLink onPress={onShowPreview} busy={resolvingPreview} />
 
         <View style={styles.actions}>
           <FocusButton
@@ -149,7 +164,7 @@ function MovieDetails({
 }
 
 /** Link-styled focusable action: underlined, brightens and rings on focus. */
-function PreviewLink({ onPress }: { onPress: () => void }) {
+function PreviewLink({ onPress, busy }: { onPress: () => void; busy: boolean }) {
   const [focused, setFocused] = useState(false);
   return (
     <Pressable
@@ -161,7 +176,9 @@ function PreviewLink({ onPress }: { onPress: () => void }) {
       testID="show-preview"
       style={styles.previewLinkWrap(focused)}
     >
-      <Text style={styles.previewLink(focused)}>▶  Show Movie Preview</Text>
+      <Text style={styles.previewLink(focused)}>
+        {busy ? '▶  Finding Preview…' : '▶  Show Movie Preview'}
+      </Text>
     </Pressable>
   );
 }
