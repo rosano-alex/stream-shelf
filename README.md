@@ -20,7 +20,7 @@ A 10-foot streaming-style app for **tvOS and Android TV**, built with
 - Movie trailers are pulled from S3 bucket
 - The data service is wrapped in a circuit-breaker HOC to simulate inconsistent service
 
-
+![App preview](img/app-preview.png)
 
 ## Developer installation and setup
 
