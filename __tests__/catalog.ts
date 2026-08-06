@@ -2,13 +2,7 @@ import { CatalogError, NotFoundError, type CatalogService } from '../src/api/typ
 import type { CatalogServiceOptions } from './CatalogServiceOptions';
 import { RAILS } from './fixtures';
 
-/**
- * Test-only simulated catalog: behaves like a real network client (every
- * call resolves after a randomized delay and occasionally rejects with the
- * same errors the real httpCatalog throws), so screen tests exercise
- * loading, error, and retry without hitting the network. The app itself
- * always talks to the real HTTP-backed catalog — see ../src/api/httpCatalog.
- */
+// catolog testing setvice
 
 export { CatalogError, NotFoundError, type CatalogService };
 export type { CatalogServiceOptions };

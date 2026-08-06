@@ -1,15 +1,14 @@
 import React, { createContext, useContext, useMemo } from 'react';
 
 import { withInstrumentation } from '../logging/instrumentedCatalog';
-import { httpCatalog } from './httpCatalog';
+import { httpCatalog, useHttpCatalog } from './httpCatalog';
+import type { ServiceBreakerOptions } from './serviceBreaker';
 import type { CatalogService } from './types';
 
-/**
- * Dependency-injection seam for the data layer: the app always uses the real
- * HTTP-backed catalog (stream-shelf-server, instrumented so the debug panel
- * sees every request); tests inject a deterministic one (see
- * __tests__/catalog.ts).
- */
+// Dependency-injection service for the data layer.
+// Pass `breaker` to simulate a slow/flaky service, e.g.
+// <ServicesProvider breaker={{ enabled: true }}> — off by default.
+
 const instrumentedCatalog = withInstrumentation(httpCatalog);
 
 interface Services {
@@ -22,16 +21,20 @@ const ServicesContext = createContext<Services>({
 
 export function ServicesProvider({
   catalog: catalogOverride,
+  breaker,
   children,
 }: {
   catalog?: CatalogService;
+  breaker?: ServiceBreakerOptions;
   children: React.ReactNode;
 }) {
+  const liveCatalog = useHttpCatalog(breaker);
+
   const value = useMemo(
     () => ({
-      catalog: catalogOverride ?? instrumentedCatalog,
+      catalog: catalogOverride ?? withInstrumentation(liveCatalog),
     }),
-    [catalogOverride],
+    [catalogOverride, liveCatalog],
   );
   return <ServicesContext.Provider value={value}>{children}</ServicesContext.Provider>;
 }
