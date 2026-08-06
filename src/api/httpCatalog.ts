@@ -1,12 +1,9 @@
 import type { HttpCatalogServiceOptions } from './HttpCatalogServiceOptions';
 import { CatalogError, NotFoundError, type CatalogService, type Movie, type Rail } from './types';
 
-/**
- * Real network-backed catalog: talks to stream-shelf-server (see
- * ~/Code/stream-shelf-server), which serves GET /rails and GET /movies/:id
- * with trailers hosted in S3. Set EXPO_PUBLIC_CATALOG_API_URL to point at a
- * different server (e.g. a local dev instance) without touching this file.
- */
+
+// Talks to stream-shelf-server -  serves GET /rails and GET /movies/:id (with trailers hosted in S3)
+
 
 const DEFAULT_BASE_URL = 'http://3.18.108.206:4000';
 

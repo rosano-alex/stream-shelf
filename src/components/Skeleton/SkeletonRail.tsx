@@ -5,7 +5,7 @@ import { darkTheme } from '../../unistyles';
 import { SkeletonBlock } from './SkeletonBlock';
 import { styles } from './style.SkeletonRail';
 
-/** Skeleton for one horizontal rail: heading stub + a row of poster stubs. */
+// Skeleton for one horizontal rail: heading stub + a row of poster stubs. 
 export function SkeletonRail() {
   return (
     <>

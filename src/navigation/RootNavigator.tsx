@@ -37,11 +37,9 @@ const navigationTheme = {
   },
 };
 
-/**
- * Native stack keeps the platform back gesture/Menu button behavior on both
- * tvOS and Android TV; headers are hidden because each screen draws its own
- * TV-scale chrome.
- */
+
+// Headers are hidden because each screen draws its own TV-scale chrome
+
 export function RootNavigator() {
   return (
     <NavigationContainer

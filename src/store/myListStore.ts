@@ -7,19 +7,12 @@ import type { MyListState } from './MyListState';
 
 export const MY_LIST_STORAGE_KEY = '@streamshelf/my-list/v1';
 
-/**
- * Builds a "My List" store persisted to AsyncStorage via Zustand's persist
- * middleware. Hydration is `skipHydration`-deferred and triggered explicitly
- * (see AppRoot's startup effect) rather than automatically on creation, so
- * both app startup and tests control exactly when the async read happens.
- *
- * Exported as a factory (matching `createCatalogService`/`createHttpCatalogService`
- * elsewhere in the app) so tests can build a second, independent instance
- * that reads the same storage key — the faithful way to simulate an app
- * restart, since resetting the live singleton's state would itself write
- * through the very persistence it's trying to verify.
- */
+
+//  Builds a "My List" store persisted to AsyncStorage via Zustand's persist middleware
+
+
 export function createMyListStore() {
+  //
   const store = create<MyListState>()(
     persist<MyListState, [], [], Pick<MyListState, 'items'>>(
       (set, get) => ({

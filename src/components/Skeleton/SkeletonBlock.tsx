@@ -3,10 +3,6 @@ import { Animated, type DimensionValue } from 'react-native';
 
 import { styles } from './style.SkeletonBlock';
 
-/**
- * Pulsing placeholder block. Composed by screens into full skeleton layouts
- * so content "shape" is visible while the catalog loads.
- */
 export function SkeletonBlock({
   width,
   height,

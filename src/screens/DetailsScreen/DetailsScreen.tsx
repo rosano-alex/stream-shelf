@@ -12,9 +12,11 @@ import { styles } from './styles';
 export function DetailsScreen({ route, navigation }: RootScreenProps<'Details'>) {
   const { movieId } = route.params;
   const { status, data: movie, error, refetch } = useMovieQuery(movieId);
+
   // Select the derived boolean (not the `isSaved` function itself) so this
   // component re-renders when the saved state for THIS movie actually
-  // flips — selecting a stable function reference wouldn't re-render.
+
+
   const saved = useMyListStore((state) => state.isSaved(movieId));
   const toggleMyList = useMyListStore((state) => state.toggle);
 
