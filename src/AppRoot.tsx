@@ -1,6 +1,6 @@
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { View } from 'react-native';
 
 import { ServicesProvider } from './api/ServicesContext';
@@ -9,10 +9,11 @@ import { useDebugPanelTrigger } from './debug/useDebugPanelTrigger';
 import { logger } from './logging/logger';
 import { perfMonitor } from './logging/performance';
 import { RootNavigator } from './navigation/RootNavigator';
-import { MyListProvider } from './store/MyListContext';
+import { useDebugStore } from './store/debugStore';
+import { useMyListStore } from './store/myListStore';
 
 export function AppRoot() {
-  const [debugVisible, setDebugVisible] = useState(false);
+  const openDebugPanel = useDebugStore((state) => state.open);
   const [fontsLoaded] = useFonts({
     Adventure: require('../assets/fonts/Adventure.ttf'),
   });
@@ -20,18 +21,13 @@ export function AppRoot() {
   useEffect(() => {
     logger.info('app', 'Stream Shelf started');
     perfMonitor.start();
+    // My List hydration is deferred (not automatic on import) so startup
+    // controls exactly when the AsyncStorage read happens.
+    useMyListStore.persist.rehydrate();
     return () => perfMonitor.stop();
   }, []);
 
-  useDebugPanelTrigger(() => {
-    logger.info('debug', 'Debug panel opened via remote sequence');
-    setDebugVisible(true);
-  });
-
-  const closeDebugPanel = () => {
-    logger.info('debug', 'Debug panel closed');
-    setDebugVisible(false);
-  };
+  useDebugPanelTrigger(openDebugPanel);
 
   // Keep the splash visible until the brand font is ready so the logo never
   // flashes in a fallback face.
@@ -41,13 +37,11 @@ export function AppRoot() {
 
   return (
     <ServicesProvider>
-      <MyListProvider>
-        <StatusBar hidden />
-        <View style={{ flex: 1 }}>
-          <RootNavigator />
-          <DebugPanel visible={debugVisible} onClose={closeDebugPanel} />
-        </View>
-      </MyListProvider>
+      <StatusBar hidden />
+      <View style={{ flex: 1 }}>
+        <RootNavigator />
+        <DebugPanel />
+      </View>
     </ServicesProvider>
   );
 }

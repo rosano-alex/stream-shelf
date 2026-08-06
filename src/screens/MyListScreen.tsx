@@ -7,13 +7,14 @@ import { FocusButton } from '../components/FocusButton';
 import { MovieCard } from '../components/MovieCard';
 import { SkeletonRail } from '../components/Skeleton';
 import { EmptyState } from '../components/StateViews';
-import { useMyList } from '../store/MyListContext';
+import { useMyListStore } from '../store/myListStore';
 import type { RootScreenProps } from '../navigation/types';
 
 const NUM_COLUMNS = 6;
 
 export function MyListScreen({ navigation }: RootScreenProps<'MyList'>) {
-  const { items, isHydrated } = useMyList();
+  const items = useMyListStore((state) => state.items);
+  const isHydrated = useMyListStore((state) => state.isHydrated);
 
   const openDetails = useCallback(
     (movie: Movie) => navigation.navigate('Details', { movieId: movie.id }),

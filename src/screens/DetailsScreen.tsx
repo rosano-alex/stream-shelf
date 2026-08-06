@@ -9,7 +9,7 @@ import { FocusButton } from '../components/FocusButton';
 import { SkeletonBlock } from '../components/Skeleton';
 import { ErrorState } from '../components/StateViews';
 import { formatRuntime } from './HomeScreen';
-import { useMyList } from '../store/MyListContext';
+import { useMyListStore } from '../store/myListStore';
 import type { RootScreenProps } from '../navigation/types';
 
 type LoadState =
@@ -27,7 +27,11 @@ export function DetailsScreen({ route, navigation }: RootScreenProps<'Details'>)
   const { movieId } = route.params;
   const catalog = useCatalog();
   const trailers = useTrailers();
-  const { isSaved, toggle } = useMyList();
+  // Select the derived boolean (not the `isSaved` function itself) so this
+  // component re-renders when the saved state for THIS movie actually
+  // flips — selecting a stable function reference wouldn't re-render.
+  const saved = useMyListStore((state) => state.isSaved(movieId));
+  const toggleMyList = useMyListStore((state) => state.toggle);
   const [state, setState] = useState<LoadState>({ status: 'loading' });
   const [resolvingPreview, setResolvingPreview] = useState(false);
 
@@ -70,8 +74,8 @@ export function DetailsScreen({ route, navigation }: RootScreenProps<'Details'>)
       {state.status === 'ready' && (
         <MovieDetails
           movie={state.movie}
-          saved={isSaved(state.movie.id)}
-          onToggleSaved={() => toggle(state.movie)}
+          saved={saved}
+          onToggleSaved={() => toggleMyList(state.movie)}
           onBack={() => navigation.goBack()}
           resolvingPreview={resolvingPreview}
           onShowPreview={async () => {

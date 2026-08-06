@@ -1,9 +1,10 @@
-import { fireEvent, render } from '@testing-library/react-native';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
 import { DebugPanel } from '../src/debug/DebugPanel';
 import { Logger } from '../src/logging/logger';
 import { PerfMonitor } from '../src/logging/performance';
+import { useDebugStore } from '../src/store/debugStore';
 
 const seededLogger = () => {
   let time = new Date(2026, 0, 1, 9, 30, 0, 0).getTime();
@@ -16,18 +17,19 @@ const seededLogger = () => {
 };
 
 describe('DebugPanel', () => {
+  beforeEach(() => {
+    useDebugStore.setState({ visible: false, activeTab: 'logs' });
+  });
+
   it('renders nothing while hidden', () => {
-    const { queryByTestId } = render(
-      <DebugPanel visible={false} onClose={jest.fn()} log={seededLogger()} />,
-    );
+    const { queryByTestId } = render(<DebugPanel log={seededLogger()} />);
 
     expect(queryByTestId('debug-panel')).toBeNull();
   });
 
   it('shows trace statements with timestamps, newest first', () => {
-    const { getByTestId, getByText } = render(
-      <DebugPanel visible onClose={jest.fn()} log={seededLogger()} />,
-    );
+    useDebugStore.setState({ visible: true });
+    const { getByTestId, getByText } = render(<DebugPanel log={seededLogger()} />);
 
     const list = getByTestId('debug-list-logs');
     const messages = list.props.data.map((entry: any) => entry.message);
@@ -40,18 +42,20 @@ describe('DebugPanel', () => {
   });
 
   it('live-updates when new entries are logged', async () => {
+    useDebugStore.setState({ visible: true });
     const log = seededLogger();
-    const { findByText } = render(<DebugPanel visible onClose={jest.fn()} log={log} />);
+    const { findByText } = render(<DebugPanel log={log} />);
 
-    log.warn('my-list', 'Failed to persist list to storage');
+    act(() => {
+      log.warn('my-list', 'Failed to persist list to storage');
+    });
 
     await findByText('Failed to persist list to storage');
   });
 
   it('shows only network errors on the Network tab', () => {
-    const { getByTestId } = render(
-      <DebugPanel visible onClose={jest.fn()} log={seededLogger()} />,
-    );
+    useDebugStore.setState({ visible: true });
+    const { getByTestId } = render(<DebugPanel log={seededLogger()} />);
 
     fireEvent.press(getByTestId('debug-tab-network'));
 
@@ -63,9 +67,10 @@ describe('DebugPanel', () => {
   });
 
   it('explains an empty Network tab', () => {
+    useDebugStore.setState({ visible: true });
     const log = new Logger({ mirrorToConsole: false });
     log.info('app', 'started');
-    const { getByTestId } = render(<DebugPanel visible onClose={jest.fn()} log={log} />);
+    const { getByTestId } = render(<DebugPanel log={log} />);
 
     fireEvent.press(getByTestId('debug-tab-network'));
 
@@ -73,12 +78,13 @@ describe('DebugPanel', () => {
   });
 
   it('shows performance metrics on the Performance tab', () => {
+    useDebugStore.setState({ visible: true });
     const perf = new PerfMonitor();
     perf.recordRequest(100, true);
     perf.recordRequest(200, false);
 
     const { getByTestId, getByText } = render(
-      <DebugPanel visible onClose={jest.fn()} log={seededLogger()} perf={perf} />,
+      <DebugPanel log={seededLogger()} perf={perf} />,
     );
 
     fireEvent.press(getByTestId('debug-tab-performance'));
@@ -91,14 +97,13 @@ describe('DebugPanel', () => {
     getByText('150 ms'); // average latency
   });
 
-  it('closes via the Close button', () => {
-    const onClose = jest.fn();
-    const { getByTestId } = render(
-      <DebugPanel visible onClose={onClose} log={seededLogger()} />,
-    );
+  it('closes via the Close button, updating the shared debug store', () => {
+    useDebugStore.setState({ visible: true });
+    const { getByTestId, queryByTestId } = render(<DebugPanel log={seededLogger()} />);
 
     fireEvent.press(getByTestId('debug-close'));
 
-    expect(onClose).toHaveBeenCalled();
+    expect(useDebugStore.getState().visible).toBe(false);
+    expect(queryByTestId('debug-panel')).toBeNull();
   });
 });

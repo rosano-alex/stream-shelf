@@ -52,13 +52,46 @@ engine.
 ```
 src/
   api/        fixtures.ts (catalog data) · catalog.ts (simulated remote API)
-              ServicesContext.tsx (DI seam so tests inject a deterministic API)
-  store/      MyListContext.tsx — My List state + AsyncStorage persistence
-  navigation/ RootNavigator.tsx — native stack (Home → Details, MyList)
+              trailers.ts (KinoCheck lookup) · ServicesContext.tsx (DI seam)
+  store/      myListStore.ts, debugStore.ts — Zustand stores (see below)
+  logging/    logger.ts, performance.ts — Zustand-vanilla-backed singletons
+  navigation/ RootNavigator.tsx — native stack (Home → Details, MyList, Preview)
   components/ MovieCard, Rail, FocusButton, Skeleton, StateViews
-  screens/    HomeScreen, DetailsScreen, MyListScreen
-__tests__/    behavior-focused suite (22 tests)
+  screens/    HomeScreen, DetailsScreen, MyListScreen, PreviewScreen
+__tests__/    behavior-focused suite (60 tests across 12 suites)
 ```
+
+### State management (Zustand)
+
+[Zustand](https://github.com/pmndrs/zustand) holds every piece of state that
+is genuinely shared/global across the app; one-shot per-screen data fetches
+(Home's rails, a Details movie load, the Preview player's buffering state)
+stay as local `useState` — they're owned by a single screen with retry
+semantics tied to its own lifecycle, and reaching for a global store there
+would just add indirection. The API-client dependency injection
+(`ServicesContext.tsx`) also stays as React Context, since it's providing
+swappable service *instances* for testability, not reactive state.
+
+- **`store/myListStore.ts`** — the My List store itself (see Persistence
+  below), built with `persist` + `createJSONStorage(() => AsyncStorage)`.
+  Exported as a `createMyListStore()` factory (the app uses one singleton
+  instance) so tests can spin up a second, independent instance reading the
+  same storage key — the faithful way to simulate an app restart, since
+  resetting the live singleton's state would itself write through the very
+  persistence it's trying to verify.
+- **`store/debugStore.ts`** — the hidden diagnostics panel's visibility and
+  active tab. Previously local component state passed down as props from
+  `AppRoot`; as a store, the remote-sequence trigger and the panel's own
+  Close button can both drive it directly, with no prop drilling.
+- **`logging/logger.ts`** and **`logging/performance.ts`** — the `Logger`
+  and `PerfMonitor` classes keep their exact original public API (so no
+  other call site changed), but now hold their state in a `zustand/vanilla`
+  store internally. Each instance gets its own independent store (via
+  `getStore()`), which is what preserves per-test isolation for the many
+  places that construct a fresh `Logger`/`PerfMonitor` for deterministic
+  tests. The debug panel binds to them with `useStore(log.getStore(), …)`
+  instead of the manual `useEffect` + `subscribe` + `setState` dance a
+  hand-rolled pub/sub would otherwise need.
 
 ### Data source
 
@@ -100,33 +133,30 @@ states — no inline style soup, no theme prop drilling.
 
 ### Persistence
 
-My List lives in a context backed by AsyncStorage. It hydrates on launch,
-persists on every change, never lets the pre-hydration empty state clobber a
-saved list, and survives corrupt storage by starting fresh. Restart the app;
-the list is still there.
+My List is a Zustand store (`store/myListStore.ts`) persisted to
+AsyncStorage via Zustand's `persist` middleware. Hydration is
+`skipHydration`-deferred and triggered explicitly by `AppRoot` on startup
+(rather than automatically on import), so app launch — and tests — control
+exactly when the async storage read happens. It survives corrupt storage by
+starting fresh (`onRehydrateStorage` always resolves the hydrated flag, even
+on a parse failure). Restart the app; the list is still there.
 
 ## Movie previews
 
 Each detail screen has a **Show Movie Preview** link. Pressing it resolves
-the title's real trailer through the **KinoCheck API**
-(`/movies?imdb_id=…`, trying English then German — KinoCheck's catalog is
-strongest in German). Every fixture movie carries its IMDb id (sourced
-from Wikidata) as the lookup key.
-
-Playback always uses
+the title's own preview clip from the **preview catalog service**
+(`previews.streamshelf.local/search?term=<title>`, no key required, CORS-open),
+matched strictly on title and release year (±1) so, e.g., the 1967 spoof
+*Casino Royale* never gets picked for the 2006 Bond film. Preview clips
+are direct MP4/M4V streams on the preview CDN, so they play natively through
 [react-native-video](https://github.com/TheWidlarzGroup/react-native-video)
-(v6, tvOS/Android TV support) on every platform. Because KinoCheck's
-trailers are YouTube-hosted and react-native-video streams direct media
-URLs (not YouTube pages), the player plays the bundled H.264 clip carried
-by each movie's `previewUrl`; the KinoCheck resolution is logged so the
-debug panel shows what was found. The player has a buffering overlay, an
-error state with retry, auto-close on end, and an on-screen **Back**
-button (hardware Menu/Back works too).
+(v6, tvOS/Android TV support) — no YouTube-embed workaround needed. When a
+movie has no preview match or the lookup fails, the bundled fallback clip
+(each movie's `previewUrl`) plays instead, so the button never dead-ends.
 
-API notes (`src/api/trailers.ts`): native builds send the documented
-`X-Api-Key`/`X-Api-Host` headers; browser builds omit them because
-KinoCheck's CORS preflight rejects those header names — the keyless free
-tier serves the same data. Every resolution step is logged, so the debug
+The player has a buffering overlay, an error state with retry, auto-close
+on end, and an on-screen **Back** button (hardware Menu/Back works too).
+Every resolution step is logged (`src/api/trailers.ts`), so the debug
 panel shows exactly which path a preview took.
 
 ## Hidden debug panel
@@ -151,20 +181,26 @@ subscription API, mirrored to the console in dev builds.
 
 ## Tests
 
-`npm test` — 22 tests across 5 suites, covering the behavior that matters:
+`npm test` — 60 tests across 12 suites, covering the behavior that matters:
 
 - **catalog service:** rail order/content, complete display metadata, honors
   simulated latency (fake timers), retryable failures, unknown-id rejection,
   immutability of the fixture "database".
-- **My List store:** hydration, toggle semantics and ordering, persistence
-  across a simulated restart, corrupt-storage recovery, no pre-hydration
-  overwrite.
+- **My List store:** hydration only after explicit `rehydrate()`, toggle
+  semantics and ordering, persistence restored in a fresh store instance
+  (simulated restart), corrupt-storage recovery.
+- **debug store / logger / perf monitor:** panel visibility and tab
+  switching, ring-buffer trimming and subscriptions, FPS sampling and
+  request-stat aggregation.
 - **Home screen:** skeleton → three rails, hero rendering, poster → Details
   navigation, header → My List navigation, error → retry → recovery.
 - **Details screen:** skeleton → artwork/description/metadata, add/remove
-  from My List with persisted side effects, error state for unknown ids.
+  from My List with persisted side effects, preview resolution, error state
+  for unknown ids.
 - **My List screen:** empty state with escape hatch, restored titles from
-  storage, navigation into Details.
+  the store, navigation into Details.
+- **Preview screen:** fullscreen playback, Back button, auto-close on end,
+  error/retry.
 
 ## Content note
 

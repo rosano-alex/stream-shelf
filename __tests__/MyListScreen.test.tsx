@@ -1,11 +1,10 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
 import { RAILS } from '../src/api/fixtures';
-import { MY_LIST_STORAGE_KEY } from '../src/store/MyListContext';
+import { useMyListStore } from '../src/store/myListStore';
 import { MyListScreen } from '../src/screens/MyListScreen';
-import { Providers, fakeNavigation } from './testUtils';
+import { Providers, fakeNavigation, resetMyListStore } from './testUtils';
 
 const renderMyList = () => {
   const navigation = fakeNavigation();
@@ -19,7 +18,7 @@ const renderMyList = () => {
 
 describe('MyListScreen', () => {
   beforeEach(() => {
-    (AsyncStorage as any).clear();
+    resetMyListStore();
   });
 
   it('shows the empty experience with a way back to browsing', async () => {
@@ -33,7 +32,7 @@ describe('MyListScreen', () => {
 
   it('shows saved titles restored from storage', async () => {
     const saved = [RAILS[2].movies[0], RAILS[1].movies[0]];
-    await AsyncStorage.setItem(MY_LIST_STORAGE_KEY, JSON.stringify(saved));
+    useMyListStore.setState({ items: saved, isHydrated: true });
 
     const { findByTestId, findByText, queryByTestId } = renderMyList();
 
@@ -44,10 +43,7 @@ describe('MyListScreen', () => {
   });
 
   it('opens details for a saved title', async () => {
-    await AsyncStorage.setItem(
-      MY_LIST_STORAGE_KEY,
-      JSON.stringify([RAILS[0].movies[1]]),
-    );
+    useMyListStore.setState({ items: [RAILS[0].movies[1]], isHydrated: true });
 
     const { findByTestId, navigation } = renderMyList();
     fireEvent.press(await findByTestId(`movie-card-${RAILS[0].movies[1].id}`));

@@ -1,3 +1,5 @@
+import { createStore, type StoreApi } from 'zustand/vanilla';
+
 export interface RequestStats {
   total: number;
   succeeded: number;
@@ -25,15 +27,16 @@ const MAX_FPS_SAMPLES = 60;
 /**
  * Lightweight app performance monitor: JS frame rate sampled once per
  * second via requestAnimationFrame, uptime, and catalog request stats fed
- * by the instrumented API client.
+ * by the instrumented API client. State lives in a Zustand vanilla store
+ * so components can bind to it reactively via `useStore(perf.getStore())`.
  */
 export class PerfMonitor {
+  private store: StoreApi<PerfSnapshot>;
   private startedAt: number | null = null;
   private frameCount = 0;
   private fpsSamples: number[] = [];
   private rafId: number | null = null;
   private intervalId: ReturnType<typeof setInterval> | null = null;
-  private listeners = new Set<Listener>();
   private now: () => number;
 
   private requestCount = 0;
@@ -43,6 +46,7 @@ export class PerfMonitor {
 
   constructor({ now = Date.now }: { now?: () => number } = {}) {
     this.now = now;
+    this.store = createStore<PerfSnapshot>(() => this.computeSnapshot());
   }
 
   /** Idempotent; begins the frame-rate sampling loop. */
@@ -84,7 +88,31 @@ export class PerfMonitor {
     this.emit();
   }
 
+  /** Always computed live from current counters — never stale between ticks. */
   getSnapshot(): PerfSnapshot {
+    return this.computeSnapshot();
+  }
+
+  /**
+   * The underlying Zustand vanilla store, for reactive bindings via
+   * `useStore`. Unlike `getSnapshot()`, its cached value only refreshes on
+   * `recordRequest()` and the once-per-second sampling tick — fine for a UI
+   * that redraws on those events, not a substitute for the live pull above.
+   */
+  getStore(): StoreApi<PerfSnapshot> {
+    return this.store;
+  }
+
+  /** Notified roughly once per second (and on request activity). */
+  subscribe(listener: Listener): () => void {
+    return this.store.subscribe((state) => listener(state));
+  }
+
+  private emit() {
+    this.store.setState(this.computeSnapshot());
+  }
+
+  private computeSnapshot(): PerfSnapshot {
     const samples = this.fpsSamples;
     return {
       uptimeMs: this.startedAt === null ? 0 : this.now() - this.startedAt,
@@ -106,20 +134,6 @@ export class PerfMonitor {
         lastDurationMs: this.requestLastMs,
       },
     };
-  }
-
-  /** Notified roughly once per second (and on request activity). */
-  subscribe(listener: Listener): () => void {
-    this.listeners.add(listener);
-    return () => this.listeners.delete(listener);
-  }
-
-  private emit() {
-    if (this.listeners.size === 0) return;
-    const snapshot = this.getSnapshot();
-    for (const listener of this.listeners) {
-      listener(snapshot);
-    }
   }
 }
 

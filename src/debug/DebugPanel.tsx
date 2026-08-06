@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { FlatList, Platform, Pressable, Text, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+import { useStore } from 'zustand';
 
 import { FocusButton } from '../components/FocusButton';
 import {
@@ -16,44 +17,33 @@ import {
   perfMonitor as defaultPerfMonitor,
   type PerfSnapshot,
 } from '../logging/performance';
+import { useDebugStore, type DebugTab } from '../store/debugStore';
+
+export type { DebugTab };
 
 const MONO = Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' });
 
-export type DebugTab = 'logs' | 'network' | 'performance';
-
 interface DebugPanelProps {
-  visible: boolean;
-  onClose: () => void;
   /** Injectable for tests; default to the app-wide instances. */
   log?: Logger;
   perf?: PerfMonitor;
 }
 
 /**
- * Hidden diagnostics overlay. Shows the logging framework's trace buffer
- * live (newest first) and a network-errors view; fully remote-navigable.
+ * Hidden diagnostics overlay. Visibility and the active tab live in the
+ * Zustand debug store (opened by the remote sequence trigger, closed by its
+ * own Close button); the Logs/Network/Performance tabs bind directly to the
+ * logger's and perf monitor's Zustand-backed state via `useStore`, so no
+ * manual subscribe/useEffect bookkeeping is needed here.
  */
-export function DebugPanel({
-  visible,
-  onClose,
-  log = defaultLogger,
-  perf = defaultPerfMonitor,
-}: DebugPanelProps) {
-  const [tab, setTab] = useState<DebugTab>('logs');
-  const [entries, setEntries] = useState<LogEntry[]>(() => log.getEntries());
-  const [snapshot, setSnapshot] = useState<PerfSnapshot>(() => perf.getSnapshot());
+export function DebugPanel({ log = defaultLogger, perf = defaultPerfMonitor }: DebugPanelProps) {
+  const visible = useDebugStore((state) => state.visible);
+  const tab = useDebugStore((state) => state.activeTab);
+  const setTab = useDebugStore((state) => state.setTab);
+  const close = useDebugStore((state) => state.close);
 
-  useEffect(() => {
-    if (!visible) return;
-    setEntries(log.getEntries());
-    return log.subscribe(() => setEntries(log.getEntries()));
-  }, [visible, log]);
-
-  useEffect(() => {
-    if (!visible) return;
-    setSnapshot(perf.getSnapshot());
-    return perf.subscribe(setSnapshot);
-  }, [visible, perf]);
+  const entries = useStore(log.getStore(), (state) => state.entries);
+  const snapshot = useStore(perf.getStore());
 
   const shown = useMemo(() => {
     const filtered =
@@ -89,7 +79,7 @@ export function DebugPanel({
               testID="debug-tab-performance"
             />
           </View>
-          <FocusButton label="Close" variant="secondary" onPress={onClose} testID="debug-close" />
+          <FocusButton label="Close" variant="secondary" onPress={close} testID="debug-close" />
         </View>
 
         {tab === 'performance' ? (

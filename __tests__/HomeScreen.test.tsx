@@ -3,7 +3,7 @@ import React from 'react';
 
 import { CatalogError, type CatalogService } from '../src/api/catalog';
 import { HomeScreen } from '../src/screens/HomeScreen';
-import { Providers, fakeNavigation, instantCatalog } from './testUtils';
+import { Providers, fakeNavigation, instantCatalog, resetMyListStore } from './testUtils';
 
 const renderHome = (catalog?: CatalogService) => {
   const navigation = fakeNavigation();
@@ -16,6 +16,10 @@ const renderHome = (catalog?: CatalogService) => {
 };
 
 describe('HomeScreen', () => {
+  beforeEach(() => {
+    resetMyListStore();
+  });
+
   it('shows a skeleton while the catalog loads, then the three rails', async () => {
     const { getByTestId, findByText, queryByTestId } = renderHome();
 

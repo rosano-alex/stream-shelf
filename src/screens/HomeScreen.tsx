@@ -9,7 +9,7 @@ import { FocusButton } from '../components/FocusButton';
 import { Rail } from '../components/Rail';
 import { SkeletonBlock, SkeletonRail } from '../components/Skeleton';
 import { ErrorState } from '../components/StateViews';
-import { useMyList } from '../store/MyListContext';
+import { useMyListStore } from '../store/myListStore';
 import type { RootScreenProps } from '../navigation/types';
 
 type LoadState =
@@ -19,7 +19,7 @@ type LoadState =
 
 export function HomeScreen({ navigation }: RootScreenProps<'Home'>) {
   const catalog = useCatalog();
-  const { items } = useMyList();
+  const myListCount = useMyListStore((state) => state.items.length);
   const [state, setState] = useState<LoadState>({ status: 'loading' });
   const [heroMovie, setHeroMovie] = useState<Movie | null>(null);
 
@@ -54,7 +54,7 @@ export function HomeScreen({ navigation }: RootScreenProps<'Home'>) {
           Stream <Text style={styles.brandAccent}>Shelf</Text>!
         </Text>
         <FocusButton
-          label={items.length > 0 ? `My List (${items.length})` : 'My List'}
+          label={myListCount > 0 ? `My List (${myListCount})` : 'My List'}
           variant="secondary"
           icon="♥"
           onPress={() => navigation.navigate('MyList')}

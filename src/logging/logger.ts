@@ -1,3 +1,5 @@
+import { createStore, type StoreApi } from 'zustand/vanilla';
+
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 
 export interface LogEntry {
@@ -9,6 +11,10 @@ export interface LogEntry {
   tag: string;
   message: string;
   data?: unknown;
+}
+
+interface LogState {
+  entries: LogEntry[];
 }
 
 type Listener = (entry: LogEntry) => void;
@@ -23,12 +29,14 @@ interface LoggerOptions {
 }
 
 /**
- * Tiny structured logging framework: leveled, tagged, timestamped entries in
- * a ring buffer with a subscription API. The in-app debug panel renders the
- * buffer live; dev builds also mirror to the console.
+ * Tiny structured logging framework: leveled, tagged, timestamped entries
+ * held in a Zustand vanilla store (a ring buffer under the hood), so any
+ * component can bind to it reactively via `useStore(logger.getStore())`.
+ * The in-app debug panel renders the buffer live; dev builds also mirror
+ * to the console.
  */
 export class Logger {
-  private entries: LogEntry[] = [];
+  private store: StoreApi<LogState>;
   private listeners = new Set<Listener>();
   private nextId = 1;
   private maxEntries: number;
@@ -43,6 +51,7 @@ export class Logger {
     this.maxEntries = maxEntries;
     this.mirrorToConsole = mirrorToConsole;
     this.now = now;
+    this.store = createStore<LogState>(() => ({ entries: [] }));
   }
 
   configure(options: Pick<LoggerOptions, 'mirrorToConsole'>) {
@@ -60,10 +69,13 @@ export class Logger {
       message,
       ...(data !== undefined ? { data } : {}),
     };
-    this.entries.push(entry);
-    if (this.entries.length > this.maxEntries) {
-      this.entries.splice(0, this.entries.length - this.maxEntries);
-    }
+    this.store.setState((state) => {
+      const entries = [...state.entries, entry];
+      if (entries.length > this.maxEntries) {
+        entries.splice(0, entries.length - this.maxEntries);
+      }
+      return { entries };
+    });
     if (this.mirrorToConsole) {
       const line = `[${formatLogTime(entry.timestamp)}] [${tag}] ${message}`;
       // eslint-disable-next-line no-console
@@ -93,7 +105,12 @@ export class Logger {
 
   /** Oldest → newest snapshot copy of the buffer. */
   getEntries(): LogEntry[] {
-    return [...this.entries];
+    return [...this.store.getState().entries];
+  }
+
+  /** The underlying Zustand vanilla store, for reactive bindings via `useStore`. */
+  getStore(): StoreApi<LogState> {
+    return this.store;
   }
 
   /** Notifies on every new entry; returns an unsubscribe function. */
@@ -103,7 +120,7 @@ export class Logger {
   }
 
   clear() {
-    this.entries = [];
+    this.store.setState({ entries: [] });
   }
 }
 

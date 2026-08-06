@@ -3,7 +3,7 @@ import React from 'react';
 import { createCatalogService, type CatalogService } from '../src/api/catalog';
 import { ServicesProvider } from '../src/api/ServicesContext';
 import type { TrailerService } from '../src/api/trailers';
-import { MyListProvider } from '../src/store/MyListContext';
+import { useMyListStore } from '../src/store/myListStore';
 
 /** Zero-latency, never-failing catalog for deterministic UI tests. */
 export const instantCatalog = () =>
@@ -25,7 +25,7 @@ export function Providers({
 }) {
   return (
     <ServicesProvider catalog={catalog} trailers={trailers}>
-      <MyListProvider>{children}</MyListProvider>
+      {children}
     </ServicesProvider>
   );
 }
@@ -35,3 +35,12 @@ export const fakeNavigation = () =>
     navigate: jest.fn(),
     goBack: jest.fn(),
   }) as any;
+
+/**
+ * Resets the (module-singleton) My List store to an empty, already-hydrated
+ * state for test isolation. Tests specifically about hydration/persistence
+ * timing live in myListStore.test.ts and drive `persist.rehydrate()` directly.
+ */
+export function resetMyListStore() {
+  useMyListStore.setState({ items: [], isHydrated: true });
+}

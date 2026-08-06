@@ -2,9 +2,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
-import { MY_LIST_STORAGE_KEY } from '../src/store/MyListContext';
+import { MY_LIST_STORAGE_KEY } from '../src/store/myListStore';
 import { DetailsScreen } from '../src/screens/DetailsScreen';
-import { Providers, fakeNavigation } from './testUtils';
+import { Providers, fakeNavigation, resetMyListStore } from './testUtils';
 
 const renderDetails = (movieId: string) => {
   const navigation = fakeNavigation();
@@ -22,6 +22,7 @@ const renderDetails = (movieId: string) => {
 describe('DetailsScreen', () => {
   beforeEach(() => {
     (AsyncStorage as any).clear();
+    resetMyListStore();
   });
 
   it('shows a skeleton, then artwork, description, and metadata', async () => {
