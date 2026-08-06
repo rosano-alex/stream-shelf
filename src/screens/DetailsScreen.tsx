@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useState } from 'react';
-import { Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { Image, ScrollView, Text, View } from 'react-native';
 
 import { useCatalog, useTrailers } from '../api/ServicesContext';
 import type { Movie } from '../api/types';
@@ -149,7 +149,14 @@ function MovieDetails({
           <Text style={styles.description}>{movie.description}</Text>
         </ScrollView>
 
-        <PreviewLink onPress={onShowPreview} busy={resolvingPreview} />
+        <View style={styles.previewWrap}>
+          <FocusButton
+            label={resolvingPreview ? 'Finding Preview…' : 'Show Movie Preview'}
+            icon="▶"
+            onPress={onShowPreview}
+            testID="show-preview"
+          />
+        </View>
 
         <View style={styles.actions}>
           <FocusButton
@@ -163,28 +170,5 @@ function MovieDetails({
         </View>
       </View>
     </View>
-  );
-}
-
-/** Prominent filled call-to-action for trailer playback. */
-function PreviewLink({ onPress, busy }: { onPress: () => void; busy: boolean }) {
-  const [focused, setFocused] = useState(false);
-  return (
-    <Pressable
-      focusable
-      onFocus={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
-      onPress={onPress}
-      accessibilityRole="button"
-      testID="show-preview"
-      style={styles.previewLinkWrap(focused)}
-    >
-      <View style={styles.previewIconBadge}>
-        <Text style={styles.previewIcon}>▶</Text>
-      </View>
-      <Text style={styles.previewLink}>
-        {busy ? 'Finding Preview…' : 'Show Movie Preview'}
-      </Text>
-    </Pressable>
   );
 }
