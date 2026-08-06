@@ -1,8 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, type DimensionValue } from 'react-native';
-import { StyleSheet } from 'react-native-unistyles';
 
 import { darkTheme } from '../unistyles';
+import { styles } from './style.Skeleton';
 
 /**
  * Pulsing placeholder block. Composed by screens into full skeleton layouts
@@ -73,21 +73,3 @@ function SkeletonRow() {
     </Animated.View>
   );
 }
-
-const styles = StyleSheet.create((theme) => ({
-  block: {
-    backgroundColor: theme.colors.skeletonBase,
-  },
-  railTitle: {
-    marginBottom: theme.spacing(2),
-    marginLeft: theme.spacing(6),
-  },
-  row: {
-    flexDirection: 'row',
-    paddingLeft: theme.spacing(6),
-    marginBottom: theme.spacing(5),
-  },
-  poster: {
-    marginRight: theme.spacing(2.5),
-  },
-}));

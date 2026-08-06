@@ -1,6 +1,5 @@
 import React, { useCallback } from 'react';
 import { FlatList, Text, View } from 'react-native';
-import { StyleSheet } from 'react-native-unistyles';
 
 import type { Movie } from '../api/types';
 import { FocusButton } from '../components/FocusButton';
@@ -9,6 +8,7 @@ import { SkeletonRail } from '../components/Skeleton';
 import { EmptyState } from '../components/StateViews';
 import { useMyListStore } from '../store/myListStore';
 import type { RootScreenProps } from '../navigation/types';
+import { styles } from './style.MyListScreen';
 
 const NUM_COLUMNS = 6;
 
@@ -69,30 +69,3 @@ export function MyListScreen({ navigation }: RootScreenProps<'MyList'>) {
     </View>
   );
 }
-
-const styles = StyleSheet.create((theme, rt) => ({
-  root: {
-    flex: 1,
-    backgroundColor: theme.colors.background,
-    paddingTop: rt.insets.top + theme.spacing(3),
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: theme.spacing(6),
-    marginBottom: theme.spacing(3),
-  },
-  title: {
-    ...theme.typography.hero,
-    fontSize: 38,
-    color: theme.colors.textPrimary,
-  },
-  gridContent: {
-    paddingHorizontal: theme.spacing(6),
-    paddingBottom: theme.spacing(8),
-  },
-  gridRow: {
-    marginBottom: theme.spacing(3),
-  },
-}));

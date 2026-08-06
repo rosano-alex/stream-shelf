@@ -1,0 +1,29 @@
+import { StyleSheet } from 'react-native-unistyles';
+
+export const styles = StyleSheet.create((theme) => ({
+  container: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: theme.spacing(8),
+  },
+  glyph: {
+    fontSize: 56,
+    marginBottom: theme.spacing(2),
+  },
+  title: {
+    ...theme.typography.title,
+    color: theme.colors.textPrimary,
+    marginBottom: theme.spacing(1),
+    textAlign: 'center',
+  },
+  message: {
+    ...theme.typography.body,
+    color: theme.colors.textSecondary,
+    textAlign: 'center',
+    maxWidth: 560,
+  },
+  action: {
+    marginTop: theme.spacing(3.5),
+  },
+}));

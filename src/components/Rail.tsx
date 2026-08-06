@@ -1,9 +1,9 @@
 import React, { useCallback } from 'react';
 import { FlatList, Text, View } from 'react-native';
-import { StyleSheet } from 'react-native-unistyles';
 
 import type { Movie, Rail as RailModel } from '../api/types';
 import { MovieCard } from './MovieCard';
+import { styles } from './style.Rail';
 
 interface RailProps {
   rail: RailModel;
@@ -45,19 +45,3 @@ export function Rail({ rail, onSelectMovie, onFocusMovie, hasTVPreferredFocus }:
     </View>
   );
 }
-
-const styles = StyleSheet.create((theme) => ({
-  container: {
-    marginBottom: theme.spacing(4.5),
-  },
-  title: {
-    ...theme.typography.railTitle,
-    color: theme.colors.textPrimary,
-    marginBottom: theme.spacing(2),
-    marginLeft: theme.spacing(6),
-  },
-  listContent: {
-    paddingHorizontal: theme.spacing(6),
-    paddingVertical: theme.spacing(1.5),
-  },
-}));
