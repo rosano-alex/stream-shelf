@@ -10,8 +10,7 @@ A 10-foot streaming-style app for **tvOS and Android TV**, built with
 ## App data
 - App pulls data from a simple AWS node/express service
 - Movie trailers are pulled from S3 bucket
-- The data service is wrapped in a circuit-breaker HOC to simulate inconsistent service
-
+- The data service is wrapped in a circuit-breaker hook to simulate ocassional service issues (404's, loading delays, etc)
 
 
 ## Developer installation and setup
