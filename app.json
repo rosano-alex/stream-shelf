@@ -20,12 +20,14 @@
     "android": {
       "splash": {
         "image": "./assets/images/icon-1920x720.png"
-      }
+      },
+      "package": "com.anonymous.streamshelf"
     },
     "ios": {
       "splash": {
         "image": "./assets/images/icon-1920x720.png"
-      }
+      },
+      "bundleIdentifier": "com.anonymous.stream-shelf"
     },
     "name": "Stream Shelf!",
     "slug": "stream-shelf"
