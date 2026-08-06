@@ -15,7 +15,14 @@ A 10-foot streaming-style app for **tvOS and Android TV**, built with
 - persistent **My List**
 - **Moview preview** link
 
-## Dev installation and setup
+## App data
+- App pulls data from a simple AWS node/express service
+- Movie trailers are pulled from S3 bucket
+- The data service is wrapped in a circuit-breaker HOC to simulate inconsistent service
+
+
+
+## Developer installation and setup
 
 ```bash
 npm install --legacy-peer-deps
@@ -151,11 +158,4 @@ Three tools are used for state:
 - **React Context** (`api/ServicesContext.tsx`) is the dependency-injection
   seam for the catalog client — swappable for tests, not reactive state.
 
-
-## Data source
-
-The app pulls from **stream-shelf-server** catalog
-API (`src/api/httpCatalog.ts`) — `GET /rails` and `GET /movies/:id`
-(`stream-shelf-server`), and it's also where each movie's trailer clip
-is hosted via AWS S3 bucket.
 

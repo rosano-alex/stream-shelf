@@ -22,58 +22,74 @@ export function MovieDetails({
   onShowPreview: () => void;
 }) {
   return (
-    <View style={styles.body}>
-      <View style={styles.posterFrame}>
+    <View style={styles.stage}>
+      <View style={styles.backdrop} pointerEvents="none">
         <Image
           source={{ uri: movie.posterUrl }}
-          style={styles.poster}
+          style={styles.backdropImage}
           resizeMode="cover"
-          testID="details-poster"
+          blurRadius={18}
+          testID="details-backdrop"
         />
         <LinearGradient
-          colors={['transparent', 'rgba(7,8,13,0.35)']}
-          style={styles.posterFade}
-          pointerEvents="none"
+          colors={['rgba(7,8,13,0.55)', 'rgba(7,8,13,0.92)']}
+          style={styles.backdropScrim}
         />
       </View>
 
-      <View style={styles.info}>
-        <Text style={styles.collection}>
-          {RAIL_LABELS[movie.railId] ?? 'Featured'}
-        </Text>
-        <Text style={styles.title}>{movie.title}</Text>
-        <View style={styles.metaRow} testID="details-meta">
-          <Text style={styles.metaText}>{movie.year}</Text>
-          <Text style={styles.metaDot}>·</Text>
-          <Text style={styles.metaText}>{formatRuntime(movie.runtimeMinutes)}</Text>
-          <Text style={styles.metaDot}>·</Text>
-          <View style={styles.certBadge}>
-            <Text style={styles.certText}>{movie.certificate}</Text>
+      <View style={styles.body}>
+        <View style={styles.posterFrame}>
+          <Image
+            source={{ uri: movie.posterUrl }}
+            style={styles.poster}
+            resizeMode="cover"
+            testID="details-poster"
+          />
+          <LinearGradient
+            colors={['transparent', 'rgba(7,8,13,0.35)']}
+            style={styles.posterFade}
+            pointerEvents="none"
+          />
+        </View>
+
+        <View style={styles.info}>
+          <Text style={styles.collection}>
+            {RAIL_LABELS[movie.railId] ?? 'Featured'}
+          </Text>
+          <Text style={styles.title}>{movie.title}</Text>
+          <View style={styles.metaRow} testID="details-meta">
+            <Text style={styles.metaText}>{movie.year}</Text>
+            <Text style={styles.metaDot}>·</Text>
+            <Text style={styles.metaText}>{formatRuntime(movie.runtimeMinutes)}</Text>
+            <Text style={styles.metaDot}>·</Text>
+            <View style={styles.certBadge}>
+              <Text style={styles.certText}>{movie.certificate}</Text>
+            </View>
           </View>
-        </View>
 
-        <ScrollView style={styles.descriptionScroll} showsVerticalScrollIndicator={false}>
-          <Text style={styles.description}>{movie.description}</Text>
-        </ScrollView>
+          <ScrollView style={styles.descriptionScroll} showsVerticalScrollIndicator={false}>
+            <Text style={styles.description}>{movie.description}</Text>
+          </ScrollView>
 
-        <View style={styles.previewWrap}>
-          <FocusButton
-            label="Show Movie Preview"
-            icon="▶"
-            onPress={onShowPreview}
-            testID="show-preview"
-          />
-        </View>
+          <View style={styles.previewWrap}>
+            <FocusButton
+              label="Show Movie Preview"
+              icon="▶"
+              onPress={onShowPreview}
+              testID="show-preview"
+            />
+          </View>
 
-        <View style={styles.actions}>
-          <FocusButton
-            label={saved ? 'Remove from My List' : 'Add to My List'}
-            icon={saved ? '✓' : '+'}
-            onPress={onToggleSaved}
-            hasTVPreferredFocus
-            testID="toggle-my-list"
-          />
-          <FocusButton label="Back" variant="secondary" onPress={onBack} testID="back-button" />
+          <View style={styles.actions}>
+            <FocusButton
+              label={saved ? 'Remove from My List' : 'Add to My List'}
+              icon={saved ? '✓' : '+'}
+              onPress={onToggleSaved}
+              hasTVPreferredFocus
+              testID="toggle-my-list"
+            />
+            <FocusButton label="Back" variant="secondary" onPress={onBack} testID="back-button" />
+          </View>
         </View>
       </View>
     </View>
