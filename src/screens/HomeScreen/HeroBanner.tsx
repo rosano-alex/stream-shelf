@@ -24,8 +24,9 @@ export function HeroBanner({ movie }: { movie: Movie | null }) {
         </>
       )}
       <LinearGradient
-        colors={['transparent', 'rgba(7,8,13,0.9)']}
+        colors={['transparent', 'rgba(23, 25, 32, 0.7)']}
         style={styles.heroFade}
+
         pointerEvents="none"
       />
     </View>

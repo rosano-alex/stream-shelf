@@ -18,7 +18,6 @@ export const theme = {
     focusRing: '#F4F5F7',
     skeletonBase: '#181B26',
     skeletonHighlight: '#232736',
-    success: '#3DDC84',
     danger: '#FF69B4',
   },
   spacing: (multiplier: number) => multiplier * 8,
@@ -29,7 +28,7 @@ export const theme = {
     pill: 999,
   },
   typography: {
-    hero: { fontSize: 46, fontWeight: '800' as const, letterSpacing: 0.4 },
+    hero: { fontSize: 36, fontWeight: '800' as const, letterSpacing: 0.4 },
     title: { fontSize: 24, fontWeight: '700' as const },
     railTitle: { fontSize: 22, fontWeight: '700' as const, letterSpacing: 0.3 },
     body: { fontSize: 17, fontWeight: '400' as const, lineHeight: 26 },
@@ -39,7 +38,7 @@ export const theme = {
   card: {
     posterWidth: 168,
     posterHeight: 252,
-    focusScale: 1.07,
+    focusScale: 1.04,
   },
 } as const;
 
