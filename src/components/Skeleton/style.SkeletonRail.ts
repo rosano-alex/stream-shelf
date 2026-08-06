@@ -1,6 +1,8 @@
-import { StyleSheet } from 'react-native-unistyles';
+import { StyleSheet } from 'react-native';
 
-export const styles = StyleSheet.create((theme) => ({
+import { theme } from '../../theme';
+
+export const styles = StyleSheet.create({
   railTitle: {
     marginBottom: theme.spacing(2),
     marginLeft: theme.spacing(6),
@@ -13,4 +15,4 @@ export const styles = StyleSheet.create((theme) => ({
   poster: {
     marginRight: theme.spacing(2.5),
   },
-}));
+});

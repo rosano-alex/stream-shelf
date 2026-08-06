@@ -1,5 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMovieQuery } from '../../api/queries';
 import { SkeletonBlock } from '../../components/Skeleton';
@@ -10,6 +11,7 @@ import { MovieDetails } from './MovieDetails';
 import { styles } from './styles';
 
 export function DetailsScreen({ route, navigation }: RootScreenProps<'Details'>) {
+  const insets = useSafeAreaInsets();
   const { movieId } = route.params;
   const { status, data: movie, error, refetch } = useMovieQuery(movieId);
 
@@ -21,7 +23,7 @@ export function DetailsScreen({ route, navigation }: RootScreenProps<'Details'>)
   const toggleMyList = useMyListStore((state) => state.toggle);
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, { paddingTop: insets.top }]}>
       {status === 'pending' && (
         <View style={styles.body} testID="details-skeleton">
           <SkeletonBlock width={300} height={450} radius={16} />

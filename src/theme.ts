@@ -1,11 +1,10 @@
-import { StyleSheet } from 'react-native-unistyles';
-
 /**
  * Single cinematic dark theme — TV apps live in the living room, so we design
  * for a dim environment first. Tokens only; component styles live next to
- * their components via Unistyles' StyleSheet.create.
+ * their components in `style.<Component>.ts` files built with React Native's
+ * own StyleSheet.
  */
-export const darkTheme = {
+export const theme = {
   colors: {
     background: '#07080D',
     surface: '#12141D',
@@ -44,24 +43,5 @@ export const darkTheme = {
   },
 } as const;
 
-const breakpoints = {
-  xs: 0,
-  // 1080p-class TV output and up.
-  tv: 1600,
-  // 4K-class TV output.
-  uhd: 3000,
-} as const;
-
-type AppThemes = { dark: typeof darkTheme };
-type AppBreakpoints = typeof breakpoints;
-
-declare module 'react-native-unistyles' {
-  export interface UnistylesThemes extends AppThemes { }
-  export interface UnistylesBreakpoints extends AppBreakpoints { }
-}
-
-StyleSheet.configure({
-  themes: { dark: darkTheme },
-  breakpoints,
-  settings: { initialTheme: 'dark' },
-});
+/** Back-compat alias — the app has a single theme. */
+export const darkTheme = theme;

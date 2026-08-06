@@ -1,6 +1,8 @@
-import { StyleSheet } from 'react-native-unistyles';
+import { StyleSheet, type TextStyle } from 'react-native';
 
-export const styles = StyleSheet.create((theme) => ({
+import { theme } from '../../theme';
+
+const staticStyles = StyleSheet.create({
   perfTile: {
     minWidth: 150,
     backgroundColor: theme.colors.surfaceRaised,
@@ -8,14 +10,18 @@ export const styles = StyleSheet.create((theme) => ({
     paddingVertical: theme.spacing(1.5),
     paddingHorizontal: theme.spacing(2),
   },
-  perfValue: (alert: boolean) => ({
-    fontSize: 24,
-    fontWeight: '700' as const,
-    color: alert ? theme.colors.danger : theme.colors.textPrimary,
-  }),
   perfLabel: {
     fontSize: 13,
     color: theme.colors.textSecondary,
     marginTop: 2,
   },
-}));
+});
+
+export const styles = {
+  ...staticStyles,
+  perfValue: (alert: boolean): TextStyle => ({
+    fontSize: 24,
+    fontWeight: '700',
+    color: alert ? theme.colors.danger : theme.colors.textPrimary,
+  }),
+};

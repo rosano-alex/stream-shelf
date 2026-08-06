@@ -11,7 +11,7 @@ import { DetailsScreen } from '../screens/DetailsScreen';
 import { HomeScreen } from '../screens/HomeScreen';
 import { MyListScreen } from '../screens/MyListScreen';
 import { PreviewScreen } from '../screens/PreviewScreen';
-import { darkTheme } from '../unistyles';
+import { darkTheme } from '../theme';
 import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();

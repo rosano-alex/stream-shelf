@@ -3,6 +3,7 @@ import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
 import { View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { queryClient } from './api/queryClient';
 import { ServicesProvider } from './api/ServicesContext';
@@ -38,14 +39,16 @@ export function AppRoot() {
   }
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <ServicesProvider>
-        <StatusBar hidden />
-        <View style={{ flex: 1 }}>
-          <RootNavigator />
-          <DebugPanel />
-        </View>
-      </ServicesProvider>
-    </QueryClientProvider>
+    <SafeAreaProvider>
+      <QueryClientProvider client={queryClient}>
+        <ServicesProvider>
+          <StatusBar hidden />
+          <View style={{ flex: 1 }}>
+            <RootNavigator />
+            <DebugPanel />
+          </View>
+        </ServicesProvider>
+      </QueryClientProvider>
+    </SafeAreaProvider>
   );
 }

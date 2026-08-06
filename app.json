@@ -36,7 +36,18 @@
       "splash": {
         "image": "./assets/images/icon-1920x720.png"
       },
-      "bundleIdentifier": "com.anonymous.stream-shelf"
+      "bundleIdentifier": "com.anonymous.stream-shelf",
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true,
+          "NSExceptionDomains": {
+            "3.18.108.206": {
+              "NSExceptionAllowsInsecureHTTPLoads": true,
+              "NSIncludesSubdomains": true
+            }
+          }
+        }
+      }
     },
     "name": "Stream Shelf!",
     "slug": "stream-shelf"

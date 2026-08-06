@@ -1,7 +1,9 @@
-import { StyleSheet } from 'react-native-unistyles';
+import { StyleSheet } from 'react-native';
+
+import { theme } from '../../theme';
 
 /** Shared by ErrorState and EmptyState — same full-bleed centered layout. */
-export const styles = StyleSheet.create((theme) => ({
+export const styles = StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',
@@ -27,4 +29,4 @@ export const styles = StyleSheet.create((theme) => ({
   action: {
     marginTop: theme.spacing(3.5),
   },
-}));
+});

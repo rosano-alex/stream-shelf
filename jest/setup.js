@@ -4,6 +4,12 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
 
+// Screens read safe-area insets; tests render them without a SafeAreaProvider,
+// so use the library's own mock (reports zero insets).
+jest.mock('react-native-safe-area-context', () =>
+  require('react-native-safe-area-context/jest/mock').default,
+);
+
 // Keep test output clean: the app-wide logger stays silent under jest.
 require('../src/logging/logger').logger.configure({ mirrorToConsole: false });
 

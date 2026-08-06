@@ -1,6 +1,8 @@
-import { StyleSheet } from 'react-native-unistyles';
+import { StyleSheet } from 'react-native';
 
-export const styles = StyleSheet.create((theme) => ({
+import { theme } from '../../theme';
+
+export const styles = StyleSheet.create({
   perfWrap: {
     flex: 1,
     paddingTop: theme.spacing(1),
@@ -18,4 +20,4 @@ export const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing(1.5),
     marginBottom: theme.spacing(2),
   },
-}));
+});

@@ -1,6 +1,8 @@
-import { StyleSheet } from 'react-native-unistyles';
+import { StyleSheet } from 'react-native';
 
-export const styles = StyleSheet.create((theme) => ({
+import { theme } from '../../theme';
+
+export const styles = StyleSheet.create({
   backdrop: {
     position: 'absolute',
     top: 0,
@@ -55,4 +57,4 @@ export const styles = StyleSheet.create((theme) => ({
   listContent: {
     paddingBottom: theme.spacing(1),
   },
-}));
+});

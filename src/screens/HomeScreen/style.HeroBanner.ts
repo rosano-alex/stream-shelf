@@ -1,6 +1,8 @@
-import { StyleSheet } from 'react-native-unistyles';
+import { StyleSheet } from 'react-native';
 
-export const styles = StyleSheet.create((theme) => ({
+import { theme } from '../../theme';
+
+export const styles = StyleSheet.create({
   hero: {
     minHeight: 190,
     justifyContent: 'flex-end',
@@ -32,4 +34,4 @@ export const styles = StyleSheet.create((theme) => ({
     marginTop: theme.spacing(1.5),
     maxWidth: 760,
   },
-}));
+});

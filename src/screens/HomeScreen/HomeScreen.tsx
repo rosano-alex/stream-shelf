@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useRailsQuery } from '../../api/queries';
 import type { Movie } from '../../api/types';
@@ -9,10 +10,12 @@ import { SkeletonBlock, SkeletonRail } from '../../components/Skeleton';
 import { ErrorState } from '../../components/StateViews';
 import type { RootScreenProps } from '../../navigation/types';
 import { useMyListStore } from '../../store/myListStore';
+import { theme } from '../../theme';
 import { HeroBanner } from './HeroBanner';
 import { styles } from './style.HomeScreen';
 
 export function HomeScreen({ navigation }: RootScreenProps<'Home'>) {
+  const insets = useSafeAreaInsets();
   const { status, data: rails, error, refetch } = useRailsQuery();
   const myListCount = useMyListStore((state) => state.items.length);
   const [heroMovie, setHeroMovie] = useState<Movie | null>(null);
@@ -29,7 +32,7 @@ export function HomeScreen({ navigation }: RootScreenProps<'Home'>) {
   );
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, { paddingTop: insets.top + theme.spacing(3) }]}>
       <View style={styles.header}>
         <Text style={styles.brand}>
           Stream <Text style={styles.brandAccent}>Shelf</Text>!

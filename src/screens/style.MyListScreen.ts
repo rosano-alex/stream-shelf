@@ -1,10 +1,12 @@
-import { StyleSheet } from 'react-native-unistyles';
+import { StyleSheet } from 'react-native';
 
-export const styles = StyleSheet.create((theme, rt) => ({
+import { theme } from '../theme';
+
+export const styles = StyleSheet.create({
+  // `paddingTop` is applied by the screen, which adds the safe-area inset.
   root: {
     flex: 1,
     backgroundColor: theme.colors.background,
-    paddingTop: rt.insets.top + theme.spacing(3),
   },
   header: {
     flexDirection: 'row',
@@ -25,4 +27,4 @@ export const styles = StyleSheet.create((theme, rt) => ({
   gridRow: {
     marginBottom: theme.spacing(3),
   },
-}));
+});

@@ -1,5 +1,6 @@
 import React, { useCallback } from 'react';
 import { FlatList, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Movie } from '../api/types';
 import { FocusButton } from '../components/FocusButton';
@@ -7,12 +8,14 @@ import { MovieCard } from '../components/MovieCard';
 import { SkeletonRail } from '../components/Skeleton';
 import { EmptyState } from '../components/StateViews';
 import { useMyListStore } from '../store/myListStore';
+import { theme } from '../theme';
 import type { RootScreenProps } from '../navigation/types';
 import { styles } from './style.MyListScreen';
 
 const NUM_COLUMNS = 6;
 
 export function MyListScreen({ navigation }: RootScreenProps<'MyList'>) {
+  const insets = useSafeAreaInsets();
   const items = useMyListStore((state) => state.items);
   const isHydrated = useMyListStore((state) => state.isHydrated);
 
@@ -22,7 +25,7 @@ export function MyListScreen({ navigation }: RootScreenProps<'MyList'>) {
   );
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, { paddingTop: insets.top + theme.spacing(3) }]}>
       <View style={styles.header}>
         <Text style={styles.title}>My List</Text>
         <FocusButton

@@ -1,10 +1,18 @@
-import { StyleSheet } from 'react-native-unistyles';
+import type { TextStyle, ViewStyle } from 'react-native';
 
-export const styles = StyleSheet.create((theme) => ({
-  button: (variant: 'primary' | 'secondary', focused: boolean) => ({
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
+import { theme } from '../theme';
+
+type Variant = 'primary' | 'secondary';
+
+/**
+ * Focus-dependent styles stay plain functions — RN's StyleSheet.create only
+ * accepts static objects, and these change on every focus/blur.
+ */
+export const styles = {
+  button: (variant: Variant, focused: boolean): ViewStyle => ({
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     gap: theme.spacing(1.25),
     paddingVertical: theme.spacing(1.75),
     paddingHorizontal: theme.spacing(4),
@@ -20,14 +28,14 @@ export const styles = StyleSheet.create((theme) => ({
           ? theme.colors.surfaceRaised
           : theme.colors.surface,
   }),
-  label: (variant: 'primary' | 'secondary', focused: boolean) => ({
+  label: (variant: Variant, focused: boolean): TextStyle => ({
     ...theme.typography.button,
     color:
       variant === 'primary' && !focused ? theme.colors.accent : theme.colors.textPrimary,
   }),
-  icon: (variant: 'primary' | 'secondary', focused: boolean) => ({
+  icon: (variant: Variant, focused: boolean): TextStyle => ({
     fontSize: 18,
     color:
       variant === 'primary' && !focused ? theme.colors.accent : theme.colors.textPrimary,
   }),
-}));
+};

@@ -1,6 +1,8 @@
-import { StyleSheet } from 'react-native-unistyles';
+import { StyleSheet } from 'react-native';
 
-export const styles = StyleSheet.create((theme, rt) => ({
+import { theme } from '../theme';
+
+export const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: '#000',
@@ -12,9 +14,9 @@ export const styles = StyleSheet.create((theme, rt) => ({
     right: 0,
     bottom: 0,
   },
+  // `top` is applied by the screen, which adds the safe-area inset.
   topBar: {
     position: 'absolute',
-    top: rt.insets.top + theme.spacing(2),
     left: theme.spacing(4),
     right: theme.spacing(4),
     flexDirection: 'row',
@@ -44,9 +46,9 @@ export const styles = StyleSheet.create((theme, rt) => ({
     ...theme.typography.body,
     color: theme.colors.textSecondary,
   },
+  // `bottom` is applied by the screen, which adds the safe-area inset.
   errorBack: {
     position: 'absolute',
-    bottom: rt.insets.bottom + theme.spacing(4),
     alignSelf: 'center',
   },
-}));
+});

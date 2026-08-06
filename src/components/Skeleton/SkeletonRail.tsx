@@ -1,7 +1,7 @@
 import React from 'react';
 import { Animated } from 'react-native';
 
-import { darkTheme } from '../../unistyles';
+import { darkTheme } from '../../theme';
 import { SkeletonBlock } from './SkeletonBlock';
 import { styles } from './style.SkeletonRail';
 

@@ -1,6 +1,8 @@
-import { StyleSheet } from 'react-native-unistyles';
+import { StyleSheet } from 'react-native';
 
-export const styles = StyleSheet.create((theme) => ({
+import { theme } from '../theme';
+
+export const styles = StyleSheet.create({
   container: {
     marginBottom: theme.spacing(4.5),
   },
@@ -14,4 +16,4 @@ export const styles = StyleSheet.create((theme) => ({
     paddingHorizontal: theme.spacing(6),
     paddingVertical: theme.spacing(1.5),
   },
-}));
+});

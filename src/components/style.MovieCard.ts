@@ -1,15 +1,26 @@
-import { StyleSheet } from 'react-native-unistyles';
+import { StyleSheet, type TextStyle, type ViewStyle } from 'react-native';
 
-export const styles = StyleSheet.create((theme) => ({
+import { theme } from '../theme';
+
+const staticStyles = StyleSheet.create({
   pressable: {
     marginRight: theme.spacing(2.5),
   },
   cardWrap: {
     width: theme.card.posterWidth,
   },
-  posterFrame: (focused: boolean) => ({
+  poster: {
+    width: '100%',
+    height: theme.card.posterHeight,
+  },
+});
+
+/** Static styles plus the focus-dependent ones, which must stay functions. */
+export const styles = {
+  ...staticStyles,
+  posterFrame: (focused: boolean): ViewStyle => ({
     borderRadius: 12,
-    overflow: 'hidden' as const,
+    overflow: 'hidden',
     borderWidth: 3,
     borderColor: focused ? theme.colors.accent : 'transparent',
     backgroundColor: theme.colors.surface,
@@ -20,19 +31,15 @@ export const styles = StyleSheet.create((theme) => ({
     shadowOffset: { width: 0, height: focused ? 0 : 8 },
     elevation: focused ? 14 : 4,
   }),
-  poster: {
-    width: '100%',
-    height: theme.card.posterHeight,
-  },
-  title: (focused: boolean) => ({
+  title: (focused: boolean): TextStyle => ({
     marginTop: theme.spacing(1.25),
     fontSize: 15,
-    fontWeight: '600' as const,
+    fontWeight: '600',
     color: focused ? theme.colors.textPrimary : theme.colors.textSecondary,
   }),
-  meta: (focused: boolean) => ({
+  meta: (focused: boolean): TextStyle => ({
     marginTop: 2,
     fontSize: 13,
     color: focused ? theme.colors.textSecondary : theme.colors.textTertiary,
   }),
-}));
+};

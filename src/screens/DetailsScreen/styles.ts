@@ -1,11 +1,13 @@
-import { StyleSheet } from 'react-native-unistyles';
+import { StyleSheet } from 'react-native';
+
+import { theme } from '../../theme';
 
 /** Shared by the DetailsScreen container's skeleton state and MovieDetails. */
-export const styles = StyleSheet.create((theme, rt) => ({
+export const styles = StyleSheet.create({
+  // `paddingTop` is applied by the screen, which adds the safe-area inset.
   root: {
     flex: 1,
     backgroundColor: theme.colors.background,
-    paddingTop: rt.insets.top,
   },
   body: {
     flex: 1,
@@ -137,4 +139,4 @@ export const styles = StyleSheet.create((theme, rt) => ({
   skeletonGapSmall: {
     marginTop: theme.spacing(1.25),
   },
-}));
+});
