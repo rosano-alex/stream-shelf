@@ -13,6 +13,33 @@ export const styles = StyleSheet.create((theme, rt) => ({
     padding: theme.spacing(8),
     gap: theme.spacing(6),
   },
+  /** Wraps the backdrop layer + the content so they stack. */
+  stage: {
+    flex: 1,
+  },
+  backdrop: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    overflow: 'hidden',
+  },
+  /** The poster again, dimmed, as ambient background art. */
+  backdropImage: {
+    width: '100%',
+    height: '100%',
+    opacity: 0.35,
+    transform: [{ scale: 1.1232 }],
+  },
+  /** Keeps title/description legible over the artwork. */
+  backdropScrim: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
   posterFrame: {
     width: 300,
     height: 450,
@@ -36,9 +63,17 @@ export const styles = StyleSheet.create((theme, rt) => ({
     right: 0,
     bottom: 0,
   },
+  /**
+   * Darkened panel so the copy stays readable over the backdrop art.
+   * `alignSelf: flex-start` keeps it hugging its content instead of
+   * stretching down the full column — it frames the copy and buttons only.
+   */
   info: {
     flex: 1,
-    paddingTop: theme.spacing(1),
+    alignSelf: 'flex-start',
+    padding: theme.spacing(3),
+    borderRadius: theme.radius.lg,
+    backgroundColor: 'rgba(7, 8, 13, 0.6)',
   },
   collection: {
     ...theme.typography.caption,
