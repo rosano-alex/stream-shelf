@@ -15,7 +15,7 @@ export const styles = StyleSheet.create((theme) => ({
   panel: {
     width: '51.6%',
     height: '46.8%',
-    backgroundColor: 'rgba(18, 20, 29, 0.3)',
+    backgroundColor: 'rgba(18, 20, 29, 0.7)',
     borderRadius: theme.radius.lg,
     borderWidth: 1,
     borderColor: theme.colors.surfaceRaised,

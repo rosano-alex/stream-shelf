@@ -6,8 +6,7 @@ import type { ServiceBreakerOptions } from './serviceBreaker';
 import type { CatalogService } from './types';
 
 // Dependency-injection service for the data layer.
-// Pass `breaker` to simulate a slow/flaky service, e.g.
-// <ServicesProvider breaker={{ enabled: true }}> — off by default.
+// Pass `breaker` to simulate a slow/flaky service
 
 const instrumentedCatalog = withInstrumentation(httpCatalog);
 
