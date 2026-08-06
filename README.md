@@ -5,22 +5,14 @@ A 10-foot streaming-style app for **tvOS and Android TV**, built with
 **Expo**, **TypeScript**, [TanStack Query](https://tanstack.com/query), and
 [react-native-unistyles](https://github.com/jpudysz/react-native-unistyles).
 
-<p>The app displays 3 rails on the home screen:</p>
-* **Marvel Movies**
-* **James Bond Movies**
-* **Harry Potter Movies** 
-
-<p>When selected the user gets:</p>
-- Details screen
-- persistent **My List**
-- **Moview preview** link
+![App preview](img/app-preview.png)
 
 ## App data
 - App pulls data from a simple AWS node/express service
 - Movie trailers are pulled from S3 bucket
 - The data service is wrapped in a circuit-breaker HOC to simulate inconsistent service
 
-![App preview](img/app-preview.png)
+
 
 ## Developer installation and setup
 
