@@ -14,12 +14,12 @@ A 10-foot streaming-style app for **tvOS and Android TV**, built with
 
 
 ## Developer installation and setup
-** IMPORTANT NOTE **
+<b>IMPORTANT NOTE: <br >** Don't use `npm install` without the flag below:</b>
 
 ```bash
 npm install --legacy-peer-deps
 ```
-## VERY IMPORTANT.  DON'T USE NPM INSTALL
+
 
 > `--legacy-peer-deps` is needed because `react-native` is aliased to
 > `react-native-tvos`, which npm's strict peer resolution doesn't understand.

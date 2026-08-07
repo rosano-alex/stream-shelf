@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Movie } from '../api/types';
 import { FocusButton } from '../components/FocusButton';
+import { FocusGuide } from '../components/FocusGuide';
 import { MovieCard } from '../components/MovieCard';
 import { SkeletonRail } from '../components/Skeleton';
 import { EmptyState } from '../components/StateViews';
@@ -26,7 +27,7 @@ export function MyListScreen({ navigation }: RootScreenProps<'MyList'>) {
 
   return (
     <View style={[styles.root, { paddingTop: insets.top + theme.spacing(3) }]}>
-      <View style={styles.header}>
+      <FocusGuide style={styles.header}>
         <Text style={styles.title}>My List</Text>
         <FocusButton
           label="Back"
@@ -34,7 +35,7 @@ export function MyListScreen({ navigation }: RootScreenProps<'MyList'>) {
           onPress={() => navigation.goBack()}
           testID="back-button"
         />
-      </View>
+      </FocusGuide>
 
       {!isHydrated && (
         <View testID="my-list-skeleton">
