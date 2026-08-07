@@ -119,15 +119,10 @@ npm run webn
 
 ## Hidden debug panel
 
-Press **stop · stop · play · play** on the remote to open the Diagnostics
+Press **stop · stop · play · play** on the tv remote to open the Diagnostics
 overlay (the Siri remote has no stop button, so on tvOS press play/pause
-four times; on web dev builds the `S` and `P` keys stand in). It has three
-tabs and a **Close** button, all remote-navigable:
-
-- **Logs** — Logging framework's ring buffer, live, newest first, with
-timestamps
-- **Network** — Network errors, failed catalog requests againstfaulty backend call
-- **Performance** — live appz metrics
+four times; 
+On web dev builds press: **cmd + option + d**
 
 ## State management
 
