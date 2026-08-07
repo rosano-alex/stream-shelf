@@ -78,7 +78,7 @@ No TV toolchain needed — useful for fast UI iteration, not focus-engine
 testing:
 
 ```bash
-npm run web
+npm run webn
 ```
 
 #### Apple TV hardware or Apple TV App

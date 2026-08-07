@@ -12,7 +12,8 @@ const useTVEvents: (handler: (event: { eventType: string }) => void) => void =
 /**
  * Fires `onTrigger` when the remote-control unlock sequence
  * (stop · stop · play · play) is entered. On web dev builds the keyboard
- * keys S and P stand in for the media buttons.
+ * keys S and P stand in for the media buttons, and Shift+Cmd+D (Shift+Ctrl+D
+ * on non-Mac) opens the panel outright.
  */
 export function useDebugPanelTrigger(onTrigger: () => void) {
   const detectorRef = useRef(createSequenceDetector());
@@ -39,6 +40,15 @@ export function useDebugPanelTrigger(onTrigger: () => void) {
       MediaPlayPause: 'playPause',
     };
     const onKeyDown = (event: any) => {
+      // Web-only shortcut: Shift+Cmd+D (Shift+Ctrl+D off Mac) opens the panel
+      // directly, without walking the remote sequence.
+      if (event?.shiftKey && (event.metaKey || event.ctrlKey) && event.key?.toLowerCase() === 'd') {
+        event.preventDefault?.();
+        detectorRef.current.reset();
+        onTriggerRef.current();
+        return;
+      }
+
       const mapped = keyMap[event?.key];
       if (mapped && detectorRef.current.handle(mapped)) {
         onTriggerRef.current();

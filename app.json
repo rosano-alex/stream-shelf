@@ -50,6 +50,9 @@
       }
     },
     "name": "Stream Shelf!",
-    "slug": "stream-shelf"
+    "slug": "stream-shelf",
+    "experiments": {
+      "baseUrl": "/stream-shelf"
+    }
   }
 }

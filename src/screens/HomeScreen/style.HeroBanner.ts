@@ -21,6 +21,7 @@ export const styles = StyleSheet.create({
   heroTitle: {
     ...theme.typography.hero,
     color: theme.colors.textPrimary,
+
   },
   heroMeta: {
     ...theme.typography.caption,

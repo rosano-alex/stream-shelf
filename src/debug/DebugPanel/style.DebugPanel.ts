@@ -2,6 +2,7 @@ import { StyleSheet } from 'react-native';
 
 import { theme } from '../../theme';
 
+
 export const styles = StyleSheet.create({
   backdrop: {
     position: 'absolute',
@@ -15,13 +16,20 @@ export const styles = StyleSheet.create({
     zIndex: 1000,
   },
   panel: {
-    width: '51.6%',
+    width: '65.5%',
     height: '46.8%',
-    backgroundColor: 'rgba(18, 20, 29, 0.7)',
+    backgroundColor: 'rgba(18, 20, 29, 0.85)',
     borderRadius: theme.radius.lg,
-    borderWidth: 1,
-    borderColor: theme.colors.surfaceRaised,
+    // Brighter, thicker edge so the panel reads as a distinct surface.
+    borderWidth: 2,
+    borderColor: 'rgba(154, 161, 176, 0.55)',
     padding: theme.spacing(3),
+    // Lifts the panel off the app behind it.
+    shadowColor: '#000',
+    shadowOpacity: 0.65,
+    shadowRadius: 28,
+    shadowOffset: { width: 0, height: 16 },
+    elevation: 24,
   },
   headerRow: {
     flexDirection: 'row',
@@ -37,6 +45,7 @@ export const styles = StyleSheet.create({
   },
   tabRow: {
     flexDirection: 'row',
+    alignItems: 'center',
     gap: theme.spacing(1),
     flex: 1,
   },

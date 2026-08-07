@@ -7,6 +7,7 @@ import { logger as defaultLogger } from '../../logging/logger';
 import { perfMonitor as defaultPerfMonitor } from '../../logging/performance';
 import { useDebugStore } from '../../store/debugStore';
 import type { DebugPanelProps } from './DebugPanelProps';
+import { FocusTrap } from './FocusTrap';
 import { LogRow } from './LogRow';
 import { PerformanceTab } from './PerformanceTab';
 import { styles } from './style.DebugPanel';
@@ -38,7 +39,7 @@ export function DebugPanel({ log = defaultLogger, perf = defaultPerfMonitor }: D
 
   return (
     <View style={styles.backdrop} testID="debug-panel">
-      <View style={styles.panel}>
+      <FocusTrap style={styles.panel}>
         <View style={styles.headerRow}>
           <Text style={styles.title}>Diagnostics</Text>
           <View style={styles.tabRow}>
@@ -85,7 +86,7 @@ export function DebugPanel({ log = defaultLogger, perf = defaultPerfMonitor }: D
             testID={`debug-list-${tab}`}
           />
         )}
-      </View>
+      </FocusTrap>
     </View>
   );
 }
