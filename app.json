@@ -39,13 +39,7 @@
       "bundleIdentifier": "com.anonymous.stream-shelf",
       "infoPlist": {
         "NSAppTransportSecurity": {
-          "NSAllowsLocalNetworking": true,
-          "NSExceptionDomains": {
-            "3.18.108.206": {
-              "NSExceptionAllowsInsecureHTTPLoads": true,
-              "NSIncludesSubdomains": true
-            }
-          }
+          "NSAllowsLocalNetworking": true
         }
       }
     },

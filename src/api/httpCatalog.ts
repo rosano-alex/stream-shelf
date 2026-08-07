@@ -5,10 +5,14 @@ import { useServiceBreaker, type ServiceBreakerOptions } from './serviceBreaker'
 import { CatalogError, NotFoundError, type CatalogService, type Movie, type Rail } from './types';
 
 
-// Talks to stream-shelf-server -  serves GET /rails and GET /movies/:id (with trailers hosted in S3)
+// Talks to movie-api (Cloudflare Worker):
+//   GET /fetchRail/movies              -> { rails: Rail[] }
+//   GET /fetchRail/movies/:railName    -> Rail   (railName: marvel | jamesbond | harrypottery)
+// There is no per-movie endpoint, so fetchMovie() resolves from the rails payload.
 
 
-const DEFAULT_BASE_URL = 'http://3.18.108.206:4000';
+const DEFAULT_BASE_URL = 'https://rosano-movie-serv.com/';
+// const DEFAULT_BASE_URL = 'https://rosano-media-data.com';
 
 export function createHttpCatalogService({
   baseUrl = process.env.EXPO_PUBLIC_CATALOG_API_URL ?? DEFAULT_BASE_URL,
@@ -21,37 +25,37 @@ export function createHttpCatalogService({
   const guard = <T>(operation: () => Promise<T>): Promise<T> =>
     breaker ? breaker.run(operation) : operation();
 
+  const loadRails = async (): Promise<Rail[]> => {
+    let response: Response;
+    try {
+      response = await fetchFn(url('/fetchRail/movies'));
+    } catch {
+      throw new CatalogError();
+    }
+    if (!response.ok) {
+      throw new CatalogError();
+    }
+    const payload = (await response.json()) as { rails?: Rail[] };
+    if (!Array.isArray(payload?.rails)) {
+      throw new CatalogError();
+    }
+    return payload.rails;
+  };
+
   return {
     fetchRails(): Promise<Rail[]> {
-      return guard(async () => {
-        let response: Response;
-        try {
-          response = await fetchFn(url('/rails'));
-        } catch {
-          throw new CatalogError();
-        }
-        if (!response.ok) {
-          throw new CatalogError();
-        }
-        return (await response.json()) as Rail[];
-      });
+      return guard(loadRails);
     },
 
     fetchMovie(id: string): Promise<Movie> {
       return guard(async () => {
-        let response: Response;
-        try {
-          response = await fetchFn(url(`/movies/${encodeURIComponent(id)}`));
-        } catch {
-          throw new CatalogError();
-        }
-        if (response.status === 404) {
+        // The API has no per-movie endpoint; resolve from the full catalog.
+        const rails = await loadRails();
+        const movie = rails.flatMap((rail) => rail.movies).find((m) => m.id === id);
+        if (!movie) {
           throw new NotFoundError(id);
         }
-        if (!response.ok) {
-          throw new CatalogError();
-        }
-        return (await response.json()) as Movie;
+        return movie;
       });
     },
   };
