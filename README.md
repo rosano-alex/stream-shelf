@@ -1,7 +1,7 @@
 # Stream Shelf
 
 A 10-foot streaming-style app for **tvOS and Android TV**, built with
-**eact-native-tvos**, **TypeScript**, **TanStack Query**, and **expo**.
+**react-native-tvos**, **TypeScript**, **TanStack Query**, and **expo**.
 
 [![App Preview](img/app-preview.png)](https://rosano-alex.github.io/stream-shelf/)
 ]
