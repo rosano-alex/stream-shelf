@@ -1,6 +1,8 @@
-import React from 'react';
+import { QueryClientProvider } from '@tanstack/react-query';
+import React, { useState } from 'react';
 
 import { createCatalogService, type CatalogService } from '../src/api/catalog';
+import { createQueryClient } from '../src/api/queryClient';
 import { ServicesProvider } from '../src/api/ServicesContext';
 import type { TrailerService } from '../src/api/trailers';
 import { useMyListStore } from '../src/store/myListStore';
@@ -23,10 +25,14 @@ export function Providers({
   trailers?: TrailerService;
   children: React.ReactNode;
 }) {
+  // Fresh client per render so cached query data never leaks between tests.
+  const [queryClient] = useState(() => createQueryClient());
   return (
-    <ServicesProvider catalog={catalog} trailers={trailers}>
-      {children}
-    </ServicesProvider>
+    <QueryClientProvider client={queryClient}>
+      <ServicesProvider catalog={catalog} trailers={trailers}>
+        {children}
+      </ServicesProvider>
+    </QueryClientProvider>
   );
 }
 

@@ -2,8 +2,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
-import { useCatalog } from '../api/ServicesContext';
-import type { Movie, Rail as RailModel } from '../api/types';
+import { useRailsQuery } from '../api/queries';
+import type { Movie } from '../api/types';
 import { FocusButton } from '../components/FocusButton';
 import { Rail } from '../components/Rail';
 import { SkeletonBlock, SkeletonRail } from '../components/Skeleton';
@@ -12,35 +12,16 @@ import { useMyListStore } from '../store/myListStore';
 import type { RootScreenProps } from '../navigation/types';
 import { styles } from './style.HomeScreen';
 
-type LoadState =
-  | { status: 'loading' }
-  | { status: 'error'; message: string }
-  | { status: 'ready'; rails: RailModel[] };
-
 export function HomeScreen({ navigation }: RootScreenProps<'Home'>) {
-  const catalog = useCatalog();
+  const { status, data: rails, error, refetch } = useRailsQuery();
   const myListCount = useMyListStore((state) => state.items.length);
-  const [state, setState] = useState<LoadState>({ status: 'loading' });
   const [heroMovie, setHeroMovie] = useState<Movie | null>(null);
 
-  const load = useCallback(async () => {
-    setState({ status: 'loading' });
-    try {
-      const rails = await catalog.fetchRails();
-      setState({ status: 'ready', rails });
-      setHeroMovie((current) => current ?? rails[0]?.movies[0] ?? null);
-    } catch (error) {
-      setState({
-        status: 'error',
-        message:
-          error instanceof Error ? error.message : 'Could not reach the catalog service.',
-      });
-    }
-  }, [catalog]);
-
   useEffect(() => {
-    load();
-  }, [load]);
+    if (rails) {
+      setHeroMovie((current) => current ?? rails[0]?.movies[0] ?? null);
+    }
+  }, [rails]);
 
   const openDetails = useCallback(
     (movie: Movie) => navigation.navigate('Details', { movieId: movie.id }),
@@ -62,7 +43,7 @@ export function HomeScreen({ navigation }: RootScreenProps<'Home'>) {
         />
       </View>
 
-      {state.status === 'loading' && (
+      {status === 'pending' && (
         <View style={styles.skeletonWrap} testID="home-skeleton">
           <View style={styles.heroSkeleton}>
             <SkeletonBlock width={420} height={44} radius={8} />
@@ -76,9 +57,14 @@ export function HomeScreen({ navigation }: RootScreenProps<'Home'>) {
         </View>
       )}
 
-      {state.status === 'error' && <ErrorState message={state.message} onRetry={load} />}
+      {status === 'error' && (
+        <ErrorState
+          message={error instanceof Error ? error.message : 'Could not reach the catalog service.'}
+          onRetry={() => refetch()}
+        />
+      )}
 
-      {state.status === 'ready' && (
+      {status === 'success' && (
         <ScrollView
           style={styles.scroll}
           contentContainerStyle={styles.scrollContent}
@@ -105,7 +91,7 @@ export function HomeScreen({ navigation }: RootScreenProps<'Home'>) {
             />
           </View>
 
-          {state.rails.map((rail, index) => (
+          {rails.map((rail, index) => (
             <Rail
               key={rail.id}
               rail={rail}

@@ -1,8 +1,8 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import React, { useCallback, useEffect, useState } from 'react';
+import React from 'react';
 import { Image, ScrollView, Text, View } from 'react-native';
 
-import { useCatalog, useTrailers } from '../api/ServicesContext';
+import { useMovieQuery, usePreviewMutation } from '../api/queries';
 import type { Movie } from '../api/types';
 import { FocusButton } from '../components/FocusButton';
 import { SkeletonBlock } from '../components/Skeleton';
@@ -12,11 +12,6 @@ import { useMyListStore } from '../store/myListStore';
 import type { RootScreenProps } from '../navigation/types';
 import { styles } from './style.DetailsScreen';
 
-type LoadState =
-  | { status: 'loading' }
-  | { status: 'error'; message: string }
-  | { status: 'ready'; movie: Movie };
-
 const RAIL_LABELS: Record<string, string> = {
   marvel: 'Marvel Cinematic Universe',
   bond: 'James Bond Collection',
@@ -25,37 +20,19 @@ const RAIL_LABELS: Record<string, string> = {
 
 export function DetailsScreen({ route, navigation }: RootScreenProps<'Details'>) {
   const { movieId } = route.params;
-  const catalog = useCatalog();
-  const trailers = useTrailers();
+  const { status, data: movie, error, refetch } = useMovieQuery(movieId);
+  // KinoCheck resolves the real trailer; falls back to the bundled clip when
+  // unavailable — see resolvePreview in ../api/trailers.
+  const previewMutation = usePreviewMutation();
   // Select the derived boolean (not the `isSaved` function itself) so this
   // component re-renders when the saved state for THIS movie actually
   // flips — selecting a stable function reference wouldn't re-render.
   const saved = useMyListStore((state) => state.isSaved(movieId));
   const toggleMyList = useMyListStore((state) => state.toggle);
-  const [state, setState] = useState<LoadState>({ status: 'loading' });
-  const [resolvingPreview, setResolvingPreview] = useState(false);
-
-  const load = useCallback(async () => {
-    setState({ status: 'loading' });
-    try {
-      const movie = await catalog.fetchMovie(movieId);
-      setState({ status: 'ready', movie });
-    } catch (error) {
-      setState({
-        status: 'error',
-        message:
-          error instanceof Error ? error.message : 'Could not load this title.',
-      });
-    }
-  }, [catalog, movieId]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
 
   return (
     <View style={styles.root}>
-      {state.status === 'loading' && (
+      {status === 'pending' && (
         <View style={styles.body} testID="details-skeleton">
           <SkeletonBlock width={300} height={450} radius={16} />
           <View style={styles.info}>
@@ -69,29 +46,27 @@ export function DetailsScreen({ route, navigation }: RootScreenProps<'Details'>)
         </View>
       )}
 
-      {state.status === 'error' && <ErrorState message={state.message} onRetry={load} />}
+      {status === 'error' && (
+        <ErrorState
+          message={error instanceof Error ? error.message : 'Could not load this title.'}
+          onRetry={() => refetch()}
+        />
+      )}
 
-      {state.status === 'ready' && (
+      {status === 'success' && (
         <MovieDetails
-          movie={state.movie}
+          movie={movie}
           saved={saved}
-          onToggleSaved={() => toggleMyList(state.movie)}
+          onToggleSaved={() => toggleMyList(movie)}
           onBack={() => navigation.goBack()}
-          resolvingPreview={resolvingPreview}
+          resolvingPreview={previewMutation.isPending}
           onShowPreview={async () => {
-            if (resolvingPreview) return;
-            setResolvingPreview(true);
-            try {
-              // KinoCheck resolves the real trailer; falls back to the
-              // bundled clip when unavailable.
-              const preview = await trailers.resolvePreview(state.movie);
-              navigation.navigate('Preview', {
-                title: state.movie.title,
-                videoUrl: preview.videoUrl,
-              });
-            } finally {
-              setResolvingPreview(false);
-            }
+            if (previewMutation.isPending) return;
+            const preview = await previewMutation.mutateAsync(movie);
+            navigation.navigate('Preview', {
+              title: movie.title,
+              videoUrl: preview.videoUrl,
+            });
           }}
         />
       )}
