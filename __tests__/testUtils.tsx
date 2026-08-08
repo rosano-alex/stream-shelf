@@ -1,11 +1,12 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import React, { useState } from 'react';
 
-import { createCatalogService, type CatalogService } from '../src/api/catalog';
 import { createQueryClient } from '../src/api/queryClient';
 import { ServicesProvider } from '../src/api/ServicesContext';
 import type { TrailerService } from '../src/api/trailers';
+import type { CatalogService } from '../src/api/types';
 import { useMyListStore } from '../src/store/myListStore';
+import { createCatalogService } from './catalog';
 
 /** Zero-latency, never-failing catalog for deterministic UI tests. */
 export const instantCatalog = () =>

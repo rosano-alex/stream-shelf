@@ -1,4 +1,4 @@
-import type { CatalogService } from '../api/catalog';
+import type { CatalogService } from '../api/types';
 import { Logger, logger as defaultLogger } from './logger';
 import { PerfMonitor, perfMonitor as defaultPerfMonitor } from './performance';
 

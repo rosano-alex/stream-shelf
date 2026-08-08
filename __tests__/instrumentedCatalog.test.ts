@@ -1,4 +1,4 @@
-import { createCatalogService } from '../src/api/catalog';
+import { createCatalogService } from './catalog';
 import { withInstrumentation } from '../src/logging/instrumentedCatalog';
 import { Logger } from '../src/logging/logger';
 import { PerfMonitor } from '../src/logging/performance';

@@ -1,9 +1,9 @@
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
-import { RAILS } from '../src/api/fixtures';
 import { useMyListStore } from '../src/store/myListStore';
 import { MyListScreen } from '../src/screens/MyListScreen';
+import { RAILS } from './fixtures';
 import { Providers, fakeNavigation, resetMyListStore } from './testUtils';
 
 const renderMyList = () => {

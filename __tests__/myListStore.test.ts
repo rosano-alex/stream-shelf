@@ -1,8 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, waitFor } from '@testing-library/react-native';
 
-import { RAILS } from '../src/api/fixtures';
 import { MY_LIST_STORAGE_KEY, createMyListStore } from '../src/store/myListStore';
+import { RAILS } from './fixtures';
 
 const ironMan = RAILS[0].movies[0];
 const skyfall = RAILS[1].movies.find((movie) => movie.id === 'skyfall')!;

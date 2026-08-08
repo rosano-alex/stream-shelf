@@ -1,9 +1,9 @@
-// Local fixture catalog. Poster artwork and synopses sourced from Wikipedia;
-// preview clips are public H.264 sample videos standing in for trailers.
-// Generated once at project setup; treated as the remote catalog by the
-// simulated API in catalog.ts.
+// Local fixture catalog for tests. Poster artwork and synopses sourced from
+// Wikipedia; preview clips are public H.264 sample videos standing in for
+// trailers. Generated once at project setup; treated as the remote catalog
+// by the simulated API in ./catalog.ts.
 
-import type { Rail } from './types';
+import type { Rail } from '../src/api/types';
 
 export const RAILS: Rail[] = [
   {
