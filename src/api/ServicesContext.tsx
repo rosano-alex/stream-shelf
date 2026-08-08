@@ -1,15 +1,17 @@
 import React, { createContext, useContext, useMemo } from 'react';
 
 import { withInstrumentation } from '../logging/instrumentedCatalog';
-import { catalog, type CatalogService } from './catalog';
+import type { CatalogService } from './catalog';
+import { httpCatalog } from './httpCatalog';
 import { trailers, type TrailerService } from './trailers';
 
 /**
  * Dependency-injection seam for the data layer: the app uses the real
- * simulated catalog (instrumented so the debug panel sees every request)
- * and the TMDB-backed trailer resolver; tests inject deterministic ones.
+ * HTTP-backed catalog (stream-shelf-server, instrumented so the debug panel
+ * sees every request) and the TMDB-backed trailer resolver; tests inject
+ * deterministic ones.
  */
-const instrumentedCatalog = withInstrumentation(catalog);
+const instrumentedCatalog = withInstrumentation(httpCatalog);
 
 interface Services {
   catalog: CatalogService;
