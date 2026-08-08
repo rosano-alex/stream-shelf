@@ -28,6 +28,22 @@ interface LoggerOptions {
   now?: () => number;
 }
 
+export interface Logger {
+  configure(options: Pick<LoggerOptions, 'mirrorToConsole'>): void;
+  log(level: LogLevel, tag: string, message: string, data?: unknown): LogEntry;
+  debug(tag: string, message: string, data?: unknown): LogEntry;
+  info(tag: string, message: string, data?: unknown): LogEntry;
+  warn(tag: string, message: string, data?: unknown): LogEntry;
+  error(tag: string, message: string, data?: unknown): LogEntry;
+  /** Oldest → newest snapshot copy of the buffer. */
+  getEntries(): LogEntry[];
+  /** The underlying Zustand vanilla store, for reactive bindings via `useStore`. */
+  getStore(): StoreApi<LogState>;
+  /** Notifies on every new entry; returns an unsubscribe function. */
+  subscribe(listener: Listener): () => void;
+  clear(): void;
+}
+
 /**
  * Tiny structured logging framework: leveled, tagged, timestamped entries
  * held in a Zustand vanilla store (a ring buffer under the hood), so any
@@ -35,93 +51,57 @@ interface LoggerOptions {
  * The in-app debug panel renders the buffer live; dev builds also mirror
  * to the console.
  */
-export class Logger {
-  private store: StoreApi<LogState>;
-  private listeners = new Set<Listener>();
-  private nextId = 1;
-  private maxEntries: number;
-  private mirrorToConsole: boolean;
-  private now: () => number;
+export function createLogger({
+  maxEntries = 500,
+  mirrorToConsole: initialMirrorToConsole = typeof __DEV__ !== 'undefined' && __DEV__,
+  now = Date.now,
+}: LoggerOptions = {}): Logger {
+  const store = createStore<LogState>(() => ({ entries: [] }));
+  const listeners = new Set<Listener>();
+  let nextId = 1;
+  let mirrorToConsole = initialMirrorToConsole;
 
-  constructor({
-    maxEntries = 500,
-    mirrorToConsole = typeof __DEV__ !== 'undefined' && __DEV__,
-    now = Date.now,
-  }: LoggerOptions = {}) {
-    this.maxEntries = maxEntries;
-    this.mirrorToConsole = mirrorToConsole;
-    this.now = now;
-    this.store = createStore<LogState>(() => ({ entries: [] }));
-  }
-
-  configure(options: Pick<LoggerOptions, 'mirrorToConsole'>) {
-    if (options.mirrorToConsole !== undefined) {
-      this.mirrorToConsole = options.mirrorToConsole;
-    }
-  }
-
-  log(level: LogLevel, tag: string, message: string, data?: unknown): LogEntry {
+  const log: Logger['log'] = (level, tag, message, data) => {
     const entry: LogEntry = {
-      id: this.nextId++,
-      timestamp: this.now(),
+      id: nextId++,
+      timestamp: now(),
       level,
       tag,
       message,
       ...(data !== undefined ? { data } : {}),
     };
-    this.store.setState((state) => {
+    store.setState((state) => {
       const entries = [...state.entries, entry];
-      if (entries.length > this.maxEntries) {
-        entries.splice(0, entries.length - this.maxEntries);
-      }
-      return { entries };
+      return { entries: entries.slice(Math.max(0, entries.length - maxEntries)) };
     });
-    if (this.mirrorToConsole) {
+    if (mirrorToConsole) {
       const line = `[${formatLogTime(entry.timestamp)}] [${tag}] ${message}`;
       // eslint-disable-next-line no-console
       console[level === 'debug' ? 'log' : level](line, ...(data !== undefined ? [data] : []));
     }
-    for (const listener of this.listeners) {
-      listener(entry);
-    }
+    listeners.forEach((listener) => listener(entry));
     return entry;
-  }
+  };
 
-  debug(tag: string, message: string, data?: unknown) {
-    return this.log('debug', tag, message, data);
-  }
-
-  info(tag: string, message: string, data?: unknown) {
-    return this.log('info', tag, message, data);
-  }
-
-  warn(tag: string, message: string, data?: unknown) {
-    return this.log('warn', tag, message, data);
-  }
-
-  error(tag: string, message: string, data?: unknown) {
-    return this.log('error', tag, message, data);
-  }
-
-  /** Oldest → newest snapshot copy of the buffer. */
-  getEntries(): LogEntry[] {
-    return [...this.store.getState().entries];
-  }
-
-  /** The underlying Zustand vanilla store, for reactive bindings via `useStore`. */
-  getStore(): StoreApi<LogState> {
-    return this.store;
-  }
-
-  /** Notifies on every new entry; returns an unsubscribe function. */
-  subscribe(listener: Listener): () => void {
-    this.listeners.add(listener);
-    return () => this.listeners.delete(listener);
-  }
-
-  clear() {
-    this.store.setState({ entries: [] });
-  }
+  return {
+    configure(options) {
+      if (options.mirrorToConsole !== undefined) {
+        mirrorToConsole = options.mirrorToConsole;
+      }
+    },
+    log,
+    debug: (tag, message, data) => log('debug', tag, message, data),
+    info: (tag, message, data) => log('info', tag, message, data),
+    warn: (tag, message, data) => log('warn', tag, message, data),
+    error: (tag, message, data) => log('error', tag, message, data),
+    getEntries: () => [...store.getState().entries],
+    getStore: () => store,
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    clear: () => store.setState({ entries: [] }),
+  };
 }
 
 /** HH:MM:SS.mmm for on-screen timestamps. */
@@ -132,4 +112,4 @@ export function formatLogTime(timestamp: number): string {
 }
 
 /** App-wide logger instance. */
-export const logger = new Logger();
+export const logger = createLogger();

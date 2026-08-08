@@ -1,4 +1,4 @@
-import { PerfMonitor, formatUptime } from '../src/logging/performance';
+import { createPerfMonitor, formatUptime } from '../src/logging/performance';
 
 describe('performance monitor', () => {
   afterEach(() => {
@@ -6,7 +6,7 @@ describe('performance monitor', () => {
   });
 
   it('tracks request counts, failure rate, and latencies', () => {
-    const perf = new PerfMonitor();
+    const perf = createPerfMonitor();
 
     perf.recordRequest(100, true);
     perf.recordRequest(300, true);
@@ -25,7 +25,7 @@ describe('performance monitor', () => {
 
   it('reports uptime once started', () => {
     let time = 10_000;
-    const perf = new PerfMonitor({ now: () => time });
+    const perf = createPerfMonitor({ now: () => time });
 
     expect(perf.getSnapshot().uptimeMs).toBe(0);
     perf.start();
@@ -36,7 +36,7 @@ describe('performance monitor', () => {
 
   it('samples frames into per-second FPS buckets', () => {
     jest.useFakeTimers();
-    const perf = new PerfMonitor();
+    const perf = createPerfMonitor();
     perf.start();
 
     // Fake-timer environments drive requestAnimationFrame from the timer
@@ -50,7 +50,7 @@ describe('performance monitor', () => {
   });
 
   it('notifies subscribers on request activity', () => {
-    const perf = new PerfMonitor();
+    const perf = createPerfMonitor();
     const seen: number[] = [];
     const unsubscribe = perf.subscribe((snapshot) => seen.push(snapshot.requests.total));
 

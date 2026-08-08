@@ -24,117 +24,105 @@ type Listener = (snapshot: PerfSnapshot) => void;
 
 const MAX_FPS_SAMPLES = 60;
 
-/**
- * Lightweight app performance monitor: JS frame rate sampled once per
- * second via requestAnimationFrame, uptime, and catalog request stats fed
- * by the instrumented API client. State lives in a Zustand vanilla store
- * so components can bind to it reactively via `useStore(perf.getStore())`.
- */
-export class PerfMonitor {
-  private store: StoreApi<PerfSnapshot>;
-  private startedAt: number | null = null;
-  private frameCount = 0;
-  private fpsSamples: number[] = [];
-  private rafId: number | null = null;
-  private intervalId: ReturnType<typeof setInterval> | null = null;
-  private now: () => number;
-
-  private requestCount = 0;
-  private requestFailures = 0;
-  private requestTotalMs = 0;
-  private requestLastMs: number | null = null;
-
-  constructor({ now = Date.now }: { now?: () => number } = {}) {
-    this.now = now;
-    this.store = createStore<PerfSnapshot>(() => this.computeSnapshot());
-  }
-
+export interface PerfMonitor {
   /** Idempotent; begins the frame-rate sampling loop. */
-  start() {
-    if (this.startedAt !== null) return;
-    this.startedAt = this.now();
-
-    const onFrame = () => {
-      this.frameCount += 1;
-      this.rafId = requestAnimationFrame(onFrame);
-    };
-    this.rafId = requestAnimationFrame(onFrame);
-
-    this.intervalId = setInterval(() => {
-      this.fpsSamples.push(this.frameCount);
-      this.frameCount = 0;
-      if (this.fpsSamples.length > MAX_FPS_SAMPLES) {
-        this.fpsSamples.splice(0, this.fpsSamples.length - MAX_FPS_SAMPLES);
-      }
-      this.emit();
-    }, 1000);
-  }
-
-  stop() {
-    if (this.rafId !== null) cancelAnimationFrame(this.rafId);
-    if (this.intervalId !== null) clearInterval(this.intervalId);
-    this.rafId = null;
-    this.intervalId = null;
-    this.startedAt = null;
-    this.frameCount = 0;
-    this.fpsSamples = [];
-  }
-
-  recordRequest(durationMs: number, ok: boolean) {
-    this.requestCount += 1;
-    if (!ok) this.requestFailures += 1;
-    this.requestTotalMs += durationMs;
-    this.requestLastMs = durationMs;
-    this.emit();
-  }
-
+  start(): void;
+  stop(): void;
+  recordRequest(durationMs: number, ok: boolean): void;
   /** Always computed live from current counters — never stale between ticks. */
-  getSnapshot(): PerfSnapshot {
-    return this.computeSnapshot();
-  }
-
+  getSnapshot(): PerfSnapshot;
   /**
    * The underlying Zustand vanilla store, for reactive bindings via
    * `useStore`. Unlike `getSnapshot()`, its cached value only refreshes on
    * `recordRequest()` and the once-per-second sampling tick — fine for a UI
    * that redraws on those events, not a substitute for the live pull above.
    */
-  getStore(): StoreApi<PerfSnapshot> {
-    return this.store;
-  }
-
+  getStore(): StoreApi<PerfSnapshot>;
   /** Notified roughly once per second (and on request activity). */
-  subscribe(listener: Listener): () => void {
-    return this.store.subscribe((state) => listener(state));
-  }
+  subscribe(listener: Listener): () => void;
+}
 
-  private emit() {
-    this.store.setState(this.computeSnapshot());
-  }
+/**
+ * Lightweight app performance monitor: JS frame rate sampled once per
+ * second via requestAnimationFrame, uptime, and catalog request stats fed
+ * by the instrumented API client. State lives in a Zustand vanilla store
+ * so components can bind to it reactively via `useStore(perf.getStore())`.
+ */
+export function createPerfMonitor({ now = Date.now }: { now?: () => number } = {}): PerfMonitor {
+  let startedAt: number | null = null;
+  let frameCount = 0;
+  let fpsSamples: number[] = [];
+  let rafId: number | null = null;
+  let intervalId: ReturnType<typeof setInterval> | null = null;
 
-  private computeSnapshot(): PerfSnapshot {
-    const samples = this.fpsSamples;
-    return {
-      uptimeMs: this.startedAt === null ? 0 : this.now() - this.startedAt,
-      fps: {
-        current: samples.length > 0 ? samples[samples.length - 1] : null,
-        average:
-          samples.length > 0
-            ? Math.round(samples.reduce((sum, n) => sum + n, 0) / samples.length)
-            : null,
-        min: samples.length > 0 ? Math.min(...samples) : null,
-      },
-      requests: {
-        total: this.requestCount,
-        succeeded: this.requestCount - this.requestFailures,
-        failed: this.requestFailures,
-        failureRate: this.requestCount === 0 ? 0 : this.requestFailures / this.requestCount,
-        averageDurationMs:
-          this.requestCount === 0 ? null : Math.round(this.requestTotalMs / this.requestCount),
-        lastDurationMs: this.requestLastMs,
-      },
-    };
-  }
+  let requestCount = 0;
+  let requestFailures = 0;
+  let requestTotalMs = 0;
+  let requestLastMs: number | null = null;
+
+  const computeSnapshot = (): PerfSnapshot => ({
+    uptimeMs: startedAt === null ? 0 : now() - startedAt,
+    fps: {
+      current: fpsSamples.length > 0 ? fpsSamples[fpsSamples.length - 1] : null,
+      average:
+        fpsSamples.length > 0
+          ? Math.round(fpsSamples.reduce((sum, n) => sum + n, 0) / fpsSamples.length)
+          : null,
+      min: fpsSamples.length > 0 ? Math.min(...fpsSamples) : null,
+    },
+    requests: {
+      total: requestCount,
+      succeeded: requestCount - requestFailures,
+      failed: requestFailures,
+      failureRate: requestCount === 0 ? 0 : requestFailures / requestCount,
+      averageDurationMs: requestCount === 0 ? null : Math.round(requestTotalMs / requestCount),
+      lastDurationMs: requestLastMs,
+    },
+  });
+
+  const store = createStore<PerfSnapshot>(() => computeSnapshot());
+  const emit = () => store.setState(computeSnapshot());
+
+  return {
+    start() {
+      if (startedAt !== null) return;
+      startedAt = now();
+
+      const onFrame = () => {
+        frameCount += 1;
+        rafId = requestAnimationFrame(onFrame);
+      };
+      rafId = requestAnimationFrame(onFrame);
+
+      intervalId = setInterval(() => {
+        fpsSamples = [...fpsSamples, frameCount].slice(-MAX_FPS_SAMPLES);
+        frameCount = 0;
+        emit();
+      }, 1000);
+    },
+
+    stop() {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (intervalId !== null) clearInterval(intervalId);
+      rafId = null;
+      intervalId = null;
+      startedAt = null;
+      frameCount = 0;
+      fpsSamples = [];
+    },
+
+    recordRequest(durationMs, ok) {
+      requestCount += 1;
+      if (!ok) requestFailures += 1;
+      requestTotalMs += durationMs;
+      requestLastMs = durationMs;
+      emit();
+    },
+
+    getSnapshot: () => computeSnapshot(),
+    getStore: () => store,
+    subscribe: (listener) => store.subscribe((state) => listener(state)),
+  };
 }
 
 /** mm:ss (or h:mm:ss) for the metrics tab. */
@@ -150,4 +138,4 @@ export function formatUptime(uptimeMs: number): string {
 }
 
 /** App-wide monitor instance. */
-export const perfMonitor = new PerfMonitor();
+export const perfMonitor = createPerfMonitor();
