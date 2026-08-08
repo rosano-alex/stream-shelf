@@ -1,6 +1,6 @@
 import type { CatalogService } from '../api/types';
-import { Logger, logger as defaultLogger } from './logger';
-import { PerfMonitor, perfMonitor as defaultPerfMonitor } from './performance';
+import { logger as defaultLogger, type Logger } from './logger';
+import { perfMonitor as defaultPerfMonitor, type PerfMonitor } from './performance';
 
 /**
  * Decorates a CatalogService with request-lifecycle logging and performance

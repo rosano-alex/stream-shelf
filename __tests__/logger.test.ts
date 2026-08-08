@@ -1,7 +1,7 @@
-import { Logger, formatLogTime } from '../src/logging/logger';
+import { createLogger, formatLogTime } from '../src/logging/logger';
 
 const makeLogger = (overrides = {}) =>
-  new Logger({ mirrorToConsole: false, ...overrides });
+  createLogger({ mirrorToConsole: false, ...overrides });
 
 describe('logging framework', () => {
   it('records leveled, tagged entries with timestamps and increasing ids', () => {

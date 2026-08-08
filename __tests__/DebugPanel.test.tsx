@@ -2,13 +2,13 @@ import { act, fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
 import { DebugPanel } from '../src/debug/DebugPanel';
-import { Logger } from '../src/logging/logger';
-import { PerfMonitor } from '../src/logging/performance';
+import { createLogger } from '../src/logging/logger';
+import { createPerfMonitor } from '../src/logging/performance';
 import { useDebugStore } from '../src/store/debugStore';
 
 const seededLogger = () => {
   let time = new Date(2026, 0, 1, 9, 30, 0, 0).getTime();
-  const log = new Logger({ mirrorToConsole: false, now: () => (time += 1000) });
+  const log = createLogger({ mirrorToConsole: false, now: () => (time += 1000) });
   log.info('app', 'Stream Shelf started');
   log.debug('catalog', 'fetchRails → request started');
   log.error('network', 'fetchRails failed after 812ms: The catalog service is unavailable.');
@@ -68,7 +68,7 @@ describe('DebugPanel', () => {
 
   it('explains an empty Network tab', () => {
     useDebugStore.setState({ visible: true });
-    const log = new Logger({ mirrorToConsole: false });
+    const log = createLogger({ mirrorToConsole: false });
     log.info('app', 'started');
     const { getByTestId } = render(<DebugPanel log={log} />);
 
@@ -79,7 +79,7 @@ describe('DebugPanel', () => {
 
   it('shows performance metrics on the Performance tab', () => {
     useDebugStore.setState({ visible: true });
-    const perf = new PerfMonitor();
+    const perf = createPerfMonitor();
     perf.recordRequest(100, true);
     perf.recordRequest(200, false);
 

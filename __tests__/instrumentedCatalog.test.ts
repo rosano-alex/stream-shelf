@@ -1,9 +1,9 @@
 import { createCatalogService } from './catalog';
 import { withInstrumentation } from '../src/logging/instrumentedCatalog';
-import { Logger } from '../src/logging/logger';
-import { PerfMonitor } from '../src/logging/performance';
+import { createLogger } from '../src/logging/logger';
+import { createPerfMonitor } from '../src/logging/performance';
 
-const quiet = () => new Logger({ mirrorToConsole: false });
+const quiet = () => createLogger({ mirrorToConsole: false });
 
 describe('instrumented catalog', () => {
   it('logs request start and success with duration', async () => {
@@ -36,7 +36,7 @@ describe('instrumented catalog', () => {
   });
 
   it('feeds request durations and outcomes into the performance monitor', async () => {
-    const perf = new PerfMonitor();
+    const perf = createPerfMonitor();
     const ok = withInstrumentation(
       createCatalogService({ minDelayMs: 0, maxDelayMs: 0, failureRate: 0 }),
       { log: quiet(), perf },
