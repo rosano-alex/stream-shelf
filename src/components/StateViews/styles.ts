@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native-unistyles';
 
+/** Shared by ErrorState and EmptyState — same full-bleed centered layout. */
 export const styles = StyleSheet.create((theme) => ({
   container: {
     flex: 1,

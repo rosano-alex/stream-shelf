@@ -1,9 +1,6 @@
 import { StyleSheet } from 'react-native-unistyles';
 
 export const styles = StyleSheet.create((theme) => ({
-  block: {
-    backgroundColor: theme.colors.skeletonBase,
-  },
   railTitle: {
     marginBottom: theme.spacing(2),
     marginLeft: theme.spacing(6),
