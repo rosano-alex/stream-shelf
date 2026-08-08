@@ -5,7 +5,7 @@ A 10-foot streaming-style app for **tvOS and Android TV**, built with
 **Expo**, **TypeScript**, [TanStack Query](https://tanstack.com/query), and
 [react-native-unistyles](https://github.com/jpudysz/react-native-unistyles).
 
-![App preview](img/app-preview.png)
+![App preview](img/app-preview.png)[https://rosano-alex.github.io/stream-shelf]
 
 ## App data
 - App pulls data from a simple AWS node/express service
