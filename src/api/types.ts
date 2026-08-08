@@ -18,3 +18,26 @@ export interface Rail {
   title: string;
   movies: Movie[];
 }
+
+export class CatalogError extends Error {
+  readonly retryable = true;
+
+  constructor(message = 'The catalog service is unavailable. Please try again.') {
+    super(message);
+    this.name = 'CatalogError';
+  }
+}
+
+export class NotFoundError extends Error {
+  readonly retryable = false;
+
+  constructor(id: string) {
+    super(`Movie "${id}" was not found in the catalog.`);
+    this.name = 'NotFoundError';
+  }
+}
+
+export interface CatalogService {
+  fetchRails(): Promise<Rail[]>;
+  fetchMovie(id: string): Promise<Movie>;
+}

@@ -1,5 +1,4 @@
-import { CatalogError, NotFoundError, type CatalogService } from './catalog';
-import type { Movie, Rail } from './types';
+import { CatalogError, NotFoundError, type CatalogService, type Movie, type Rail } from './types';
 
 /**
  * Real network-backed catalog: talks to stream-shelf-server (see

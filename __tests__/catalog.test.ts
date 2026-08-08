@@ -1,4 +1,4 @@
-import { CatalogError, NotFoundError, createCatalogService } from '../src/api/catalog';
+import { CatalogError, NotFoundError, createCatalogService } from './catalog';
 
 const instantService = (failureRate = 0) =>
   createCatalogService({ minDelayMs: 0, maxDelayMs: 0, failureRate });
