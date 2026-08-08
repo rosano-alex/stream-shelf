@@ -25,9 +25,9 @@ export const styles = StyleSheet.create((theme) => ({
     zIndex: 1000,
   },
   panel: {
-    width: '86%',
-    height: '78%',
-    backgroundColor: theme.colors.surface,
+    width: '51.6%',
+    height: '46.8%',
+    backgroundColor: 'rgba(18, 20, 29, 0.3)',
     borderRadius: theme.radius.lg,
     borderWidth: 1,
     borderColor: theme.colors.surfaceRaised,
