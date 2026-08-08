@@ -1,8 +1,10 @@
+import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
 import { View } from 'react-native';
 
+import { queryClient } from './api/queryClient';
 import { ServicesProvider } from './api/ServicesContext';
 import { DebugPanel } from './debug/DebugPanel';
 import { useDebugPanelTrigger } from './debug/useDebugPanelTrigger';
@@ -36,12 +38,14 @@ export function AppRoot() {
   }
 
   return (
-    <ServicesProvider>
-      <StatusBar hidden />
-      <View style={{ flex: 1 }}>
-        <RootNavigator />
-        <DebugPanel />
-      </View>
-    </ServicesProvider>
+    <QueryClientProvider client={queryClient}>
+      <ServicesProvider>
+        <StatusBar hidden />
+        <View style={{ flex: 1 }}>
+          <RootNavigator />
+          <DebugPanel />
+        </View>
+      </ServicesProvider>
+    </QueryClientProvider>
   );
 }
