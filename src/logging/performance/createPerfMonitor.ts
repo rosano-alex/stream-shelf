@@ -1,46 +1,8 @@
-import { createStore, type StoreApi } from 'zustand/vanilla';
+import { createStore } from 'zustand/vanilla';
 
-export interface RequestStats {
-  total: number;
-  succeeded: number;
-  failed: number;
-  /** Failure rate in [0, 1]; 0 when no requests yet. */
-  failureRate: number;
-  averageDurationMs: number | null;
-  lastDurationMs: number | null;
-}
-
-export interface PerfSnapshot {
-  uptimeMs: number;
-  fps: {
-    current: number | null;
-    average: number | null;
-    min: number | null;
-  };
-  requests: RequestStats;
-}
-
-type Listener = (snapshot: PerfSnapshot) => void;
+import type { PerfMonitor, PerfSnapshot } from './types';
 
 const MAX_FPS_SAMPLES = 60;
-
-export interface PerfMonitor {
-  /** Idempotent; begins the frame-rate sampling loop. */
-  start(): void;
-  stop(): void;
-  recordRequest(durationMs: number, ok: boolean): void;
-  /** Always computed live from current counters — never stale between ticks. */
-  getSnapshot(): PerfSnapshot;
-  /**
-   * The underlying Zustand vanilla store, for reactive bindings via
-   * `useStore`. Unlike `getSnapshot()`, its cached value only refreshes on
-   * `recordRequest()` and the once-per-second sampling tick — fine for a UI
-   * that redraws on those events, not a substitute for the live pull above.
-   */
-  getStore(): StoreApi<PerfSnapshot>;
-  /** Notified roughly once per second (and on request activity). */
-  subscribe(listener: Listener): () => void;
-}
 
 /**
  * Lightweight app performance monitor: JS frame rate sampled once per
@@ -124,18 +86,3 @@ export function createPerfMonitor({ now = Date.now }: { now?: () => number } = {
     subscribe: (listener) => store.subscribe((state) => listener(state)),
   };
 }
-
-/** mm:ss (or h:mm:ss) for the metrics tab. */
-export function formatUptime(uptimeMs: number): string {
-  const totalSeconds = Math.floor(uptimeMs / 1000);
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return hours > 0
-    ? `${hours}:${pad(minutes)}:${pad(seconds)}`
-    : `${minutes}:${pad(seconds)}`;
-}
-
-/** App-wide monitor instance. */
-export const perfMonitor = createPerfMonitor();
