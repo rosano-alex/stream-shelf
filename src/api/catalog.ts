@@ -72,6 +72,3 @@ export function createCatalogService({
     },
   };
 }
-
-/** Default instance used by the app at runtime. */
-export const catalog = createCatalogService();
