@@ -1,7 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 
-import { useMovieQuery, usePreviewMutation } from '../../api/queries';
+import { useMovieQuery } from '../../api/queries';
 import { SkeletonBlock } from '../../components/Skeleton';
 import { ErrorState } from '../../components/StateViews';
 import type { RootScreenProps } from '../../navigation/types';
@@ -12,9 +12,6 @@ import { styles } from './styles';
 export function DetailsScreen({ route, navigation }: RootScreenProps<'Details'>) {
   const { movieId } = route.params;
   const { status, data: movie, error, refetch } = useMovieQuery(movieId);
-  // KinoCheck resolves the real trailer; falls back to the bundled clip when
-  // unavailable — see resolvePreview in ../../api/trailers.
-  const previewMutation = usePreviewMutation();
   // Select the derived boolean (not the `isSaved` function itself) so this
   // component re-renders when the saved state for THIS movie actually
   // flips — selecting a stable function reference wouldn't re-render.
@@ -50,15 +47,9 @@ export function DetailsScreen({ route, navigation }: RootScreenProps<'Details'>)
           saved={saved}
           onToggleSaved={() => toggleMyList(movie)}
           onBack={() => navigation.goBack()}
-          resolvingPreview={previewMutation.isPending}
-          onShowPreview={async () => {
-            if (previewMutation.isPending) return;
-            const preview = await previewMutation.mutateAsync(movie);
-            navigation.navigate('Preview', {
-              title: movie.title,
-              videoUrl: preview.videoUrl,
-            });
-          }}
+          onShowPreview={() =>
+            navigation.navigate('Preview', { title: movie.title, videoUrl: movie.previewUrl })
+          }
         />
       )}
     </View>

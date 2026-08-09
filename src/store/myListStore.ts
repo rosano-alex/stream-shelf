@@ -23,7 +23,7 @@ interface MyListState {
  * (see AppRoot's startup effect) rather than automatically on creation, so
  * both app startup and tests control exactly when the async read happens.
  *
- * Exported as a factory (matching `createCatalogService`/`createTrailerService`
+ * Exported as a factory (matching `createCatalogService`/`createHttpCatalogService`
  * elsewhere in the app) so tests can build a second, independent instance
  * that reads the same storage key — the faithful way to simulate an app
  * restart, since resetting the live singleton's state would itself write

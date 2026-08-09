@@ -14,14 +14,12 @@ export function MovieDetails({
   onToggleSaved,
   onBack,
   onShowPreview,
-  resolvingPreview,
 }: {
   movie: Movie;
   saved: boolean;
   onToggleSaved: () => void;
   onBack: () => void;
   onShowPreview: () => void;
-  resolvingPreview: boolean;
 }) {
   return (
     <View style={styles.body}>
@@ -60,7 +58,7 @@ export function MovieDetails({
 
         <View style={styles.previewWrap}>
           <FocusButton
-            label={resolvingPreview ? 'Finding Preview…' : 'Show Movie Preview'}
+            label="Show Movie Preview"
             icon="▶"
             onPress={onShowPreview}
             testID="show-preview"
