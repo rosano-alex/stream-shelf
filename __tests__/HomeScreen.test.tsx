@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
-import { CatalogError, type CatalogService } from '../src/api/catalog';
+import { CatalogError, type CatalogService } from '../src/api/types';
 import { HomeScreen } from '../src/screens/HomeScreen';
 import { Providers, fakeNavigation, instantCatalog, resetMyListStore } from './testUtils';
 

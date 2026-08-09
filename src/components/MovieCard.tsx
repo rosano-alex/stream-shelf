@@ -1,16 +1,8 @@
 import React, { useCallback, useRef, useState } from 'react';
 import { Animated, Image, Pressable, Text, View } from 'react-native';
 
-import type { Movie } from '../api/types';
+import type { MovieCardProps } from './MovieCardProps';
 import { styles } from './style.MovieCard';
-
-interface MovieCardProps {
-  movie: Movie;
-  onPress: (movie: Movie) => void;
-  /** Fired when the card gains D-pad focus; Home uses it to drive the hero. */
-  onFocusMovie?: (movie: Movie) => void;
-  hasTVPreferredFocus?: boolean;
-}
 
 /**
  * Poster card for rails. Focus feedback is deliberately loud (scale + white

@@ -1,3 +1,4 @@
+import type { HttpCatalogServiceOptions } from './HttpCatalogServiceOptions';
 import { CatalogError, NotFoundError, type CatalogService, type Movie, type Rail } from './types';
 
 /**
@@ -8,12 +9,6 @@ import { CatalogError, NotFoundError, type CatalogService, type Movie, type Rail
  */
 
 const DEFAULT_BASE_URL = 'http://3.18.108.206:4000';
-
-export interface HttpCatalogServiceOptions {
-  baseUrl?: string;
-  /** Injectable for tests. */
-  fetchFn?: typeof fetch;
-}
 
 export function createHttpCatalogService({
   baseUrl = process.env.EXPO_PUBLIC_CATALOG_API_URL ?? DEFAULT_BASE_URL,

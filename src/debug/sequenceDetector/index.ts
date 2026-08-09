@@ -1,2 +1,3 @@
 export { DEBUG_PANEL_SEQUENCES } from './sequences';
-export { createSequenceDetector, type SequenceDetector } from './createSequenceDetector';
+export { createSequenceDetector } from './createSequenceDetector';
+export type { SequenceDetector } from './SequenceDetector';
