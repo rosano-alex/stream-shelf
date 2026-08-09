@@ -1,4 +1,5 @@
 import { CatalogError, NotFoundError, type CatalogService } from '../src/api/types';
+import type { CatalogServiceOptions } from './CatalogServiceOptions';
 import { RAILS } from './fixtures';
 
 /**
@@ -10,17 +11,7 @@ import { RAILS } from './fixtures';
  */
 
 export { CatalogError, NotFoundError, type CatalogService };
-
-export interface CatalogServiceOptions {
-  /** Lower bound of the simulated latency window. */
-  minDelayMs?: number;
-  /** Upper bound of the simulated latency window. */
-  maxDelayMs?: number;
-  /** Probability in [0, 1] that a request fails with CatalogError. */
-  failureRate?: number;
-  /** Randomness source, injectable for deterministic tests. */
-  random?: () => number;
-}
+export type { CatalogServiceOptions };
 
 export function createCatalogService({
   minDelayMs = 450,

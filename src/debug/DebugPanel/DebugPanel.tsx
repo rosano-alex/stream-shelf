@@ -3,19 +3,14 @@ import { FlatList, Text, View } from 'react-native';
 import { useStore } from 'zustand';
 
 import { FocusButton } from '../../components/FocusButton';
-import { logger as defaultLogger, type Logger } from '../../logging/logger';
-import { perfMonitor as defaultPerfMonitor, type PerfMonitor } from '../../logging/performance';
+import { logger as defaultLogger } from '../../logging/logger';
+import { perfMonitor as defaultPerfMonitor } from '../../logging/performance';
 import { useDebugStore } from '../../store/debugStore';
+import type { DebugPanelProps } from './DebugPanelProps';
 import { LogRow } from './LogRow';
 import { PerformanceTab } from './PerformanceTab';
 import { styles } from './style.DebugPanel';
 import { TabButton } from './TabButton';
-
-interface DebugPanelProps {
-  /** Injectable for tests; default to the app-wide instances. */
-  log?: Logger;
-  perf?: PerfMonitor;
-}
 
 /**
  * Hidden diagnostics overlay. Visibility and the active tab live in the

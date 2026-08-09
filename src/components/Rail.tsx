@@ -1,17 +1,10 @@
 import React, { useCallback } from 'react';
 import { FlatList, Text, View } from 'react-native';
 
-import type { Movie, Rail as RailModel } from '../api/types';
+import type { Movie } from '../api/types';
 import { MovieCard } from './MovieCard';
+import type { RailProps } from './RailProps';
 import { styles } from './style.Rail';
-
-interface RailProps {
-  rail: RailModel;
-  onSelectMovie: (movie: Movie) => void;
-  onFocusMovie?: (movie: Movie) => void;
-  /** Give the very first card initial focus (first rail on Home). */
-  hasTVPreferredFocus?: boolean;
-}
 
 /** One horizontal shelf of posters with its heading. */
 export function Rail({ rail, onSelectMovie, onFocusMovie, hasTVPreferredFocus }: RailProps) {

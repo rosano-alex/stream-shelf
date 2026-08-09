@@ -1,16 +1,9 @@
 import { create } from 'zustand';
 
 import { logger } from '../logging/logger';
+import type { DebugState } from './DebugState';
 
 export type DebugTab = 'logs' | 'network' | 'performance';
-
-interface DebugState {
-  visible: boolean;
-  activeTab: DebugTab;
-  open: () => void;
-  close: () => void;
-  setTab: (tab: DebugTab) => void;
-}
 
 /**
  * Controls the hidden diagnostics overlay: visibility and the active tab.

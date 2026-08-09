@@ -2,20 +2,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import type { Movie } from '../api/types';
 import { logger } from '../logging/logger';
+import type { MyListState } from './MyListState';
 
 export const MY_LIST_STORAGE_KEY = '@streamshelf/my-list/v1';
-
-interface MyListState {
-  /** Saved movies, most recently added first. */
-  items: Movie[];
-  /** False until AsyncStorage has been read on startup. */
-  isHydrated: boolean;
-  isSaved: (movieId: string) => boolean;
-  toggle: (movie: Movie) => void;
-  remove: (movieId: string) => void;
-}
 
 /**
  * Builds a "My List" store persisted to AsyncStorage via Zustand's persist
