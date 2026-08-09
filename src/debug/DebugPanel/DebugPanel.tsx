@@ -76,7 +76,7 @@ export function DebugPanel({ log = defaultLogger, perf = defaultPerfMonitor }: D
           <View style={styles.emptyWrap}>
             <Text style={styles.emptyText} testID="debug-empty">
               {tab === 'network'
-                ? 'No network errors recorded. The simulated API fails ~15% of the time — keep browsing.'
+                ? 'No network errors recorded.'
                 : 'No log entries yet.'}
             </Text>
           </View>

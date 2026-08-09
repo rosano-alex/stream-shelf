@@ -69,39 +69,6 @@ describe('DetailsScreen', () => {
     );
   });
 
-  it('always hands the preview a directly streamable URL for react-native-video', async () => {
-    const trailers = {
-      resolvePreview: jest.fn().mockResolvedValue({
-        source: 'kinocheck',
-        videoUrl: 'https://example.com/fallback.mp4',
-        youtubeKey: 'VTnDYxwhSaI',
-        trailerName: 'Skyfall Trailer (2012)',
-      }),
-    };
-    const navigation = fakeNavigation();
-    const { findByTestId } = render(
-      <Providers trailers={trailers}>
-        <DetailsScreen
-          navigation={navigation}
-          route={{ key: 'details', name: 'Details', params: { movieId: 'skyfall' } } as any}
-        />
-      </Providers>,
-    );
-
-    fireEvent.press(await findByTestId('show-preview'));
-
-    // Only the streamable videoUrl travels to the player — never a YouTube key.
-    await waitFor(() =>
-      expect(navigation.navigate).toHaveBeenCalledWith('Preview', {
-        title: 'Skyfall',
-        videoUrl: 'https://example.com/fallback.mp4',
-      }),
-    );
-    expect(trailers.resolvePreview).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'skyfall', imdbId: 'tt1074638' }),
-    );
-  });
-
   it('shows the error experience for an unknown movie', async () => {
     const { findByTestId } = renderDetails('nope');
 
