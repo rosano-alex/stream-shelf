@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native-unistyles';
 
+/** Shared by the DetailsScreen container's skeleton state and MovieDetails. */
 export const styles = StyleSheet.create((theme, rt) => ({
   root: {
     flex: 1,

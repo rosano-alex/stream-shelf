@@ -1,48 +1,7 @@
-import { createStore, type StoreApi } from 'zustand/vanilla';
+import { createStore } from 'zustand/vanilla';
 
-export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
-
-export interface LogEntry {
-  id: number;
-  /** Epoch millis when the entry was recorded. */
-  timestamp: number;
-  level: LogLevel;
-  /** Subsystem tag: 'app', 'catalog', 'network', 'my-list', 'navigation', 'debug'… */
-  tag: string;
-  message: string;
-  data?: unknown;
-}
-
-interface LogState {
-  entries: LogEntry[];
-}
-
-type Listener = (entry: LogEntry) => void;
-
-interface LoggerOptions {
-  /** Ring-buffer capacity; oldest entries are dropped past this. */
-  maxEntries?: number;
-  /** Also forward entries to the console (dev builds). */
-  mirrorToConsole?: boolean;
-  /** Injectable clock for deterministic tests. */
-  now?: () => number;
-}
-
-export interface Logger {
-  configure(options: Pick<LoggerOptions, 'mirrorToConsole'>): void;
-  log(level: LogLevel, tag: string, message: string, data?: unknown): LogEntry;
-  debug(tag: string, message: string, data?: unknown): LogEntry;
-  info(tag: string, message: string, data?: unknown): LogEntry;
-  warn(tag: string, message: string, data?: unknown): LogEntry;
-  error(tag: string, message: string, data?: unknown): LogEntry;
-  /** Oldest → newest snapshot copy of the buffer. */
-  getEntries(): LogEntry[];
-  /** The underlying Zustand vanilla store, for reactive bindings via `useStore`. */
-  getStore(): StoreApi<LogState>;
-  /** Notifies on every new entry; returns an unsubscribe function. */
-  subscribe(listener: Listener): () => void;
-  clear(): void;
-}
+import { formatLogTime } from './formatLogTime';
+import type { Logger, LoggerOptions, LogListener, LogState } from './types';
 
 /**
  * Tiny structured logging framework: leveled, tagged, timestamped entries
@@ -57,12 +16,12 @@ export function createLogger({
   now = Date.now,
 }: LoggerOptions = {}): Logger {
   const store = createStore<LogState>(() => ({ entries: [] }));
-  const listeners = new Set<Listener>();
+  const listeners = new Set<LogListener>();
   let nextId = 1;
   let mirrorToConsole = initialMirrorToConsole;
 
   const log: Logger['log'] = (level, tag, message, data) => {
-    const entry: LogEntry = {
+    const entry = {
       id: nextId++,
       timestamp: now(),
       level,
@@ -103,13 +62,3 @@ export function createLogger({
     clear: () => store.setState({ entries: [] }),
   };
 }
-
-/** HH:MM:SS.mmm for on-screen timestamps. */
-export function formatLogTime(timestamp: number): string {
-  const d = new Date(timestamp);
-  const pad = (n: number, width = 2) => String(n).padStart(width, '0');
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${pad(d.getMilliseconds(), 3)}`;
-}
-
-/** App-wide logger instance. */
-export const logger = createLogger();

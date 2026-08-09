@@ -1,17 +1,10 @@
+import { DEBUG_PANEL_SEQUENCES } from './sequences';
+
 /**
  * Matches a secret sequence of remote-control key events. Keeps a rolling
  * buffer of recent events and fires when its tail equals any configured
  * sequence, so overlapping input ("stop stop stop play play") still works.
  */
-
-/** The debug panel unlock: press stop, stop, play, play. */
-export const DEBUG_PANEL_SEQUENCES: string[][] = [
-  ['stop', 'stop', 'play', 'play'],
-  // The Siri remote has a single play/pause button and no stop button, so
-  // tvOS gets an equivalent four-press unlock.
-  ['playPause', 'playPause', 'playPause', 'playPause'],
-];
-
 export interface SequenceDetector {
   /** Feed one event type; returns true when a sequence just completed. */
   handle(eventType: string): boolean;

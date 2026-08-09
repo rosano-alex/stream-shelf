@@ -1,15 +1,15 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
-import { useRailsQuery } from '../api/queries';
-import type { Movie } from '../api/types';
-import { FocusButton } from '../components/FocusButton';
-import { Rail } from '../components/Rail';
-import { SkeletonBlock, SkeletonRail } from '../components/Skeleton';
-import { ErrorState } from '../components/StateViews';
-import { useMyListStore } from '../store/myListStore';
-import type { RootScreenProps } from '../navigation/types';
+import { useRailsQuery } from '../../api/queries';
+import type { Movie } from '../../api/types';
+import { FocusButton } from '../../components/FocusButton';
+import { Rail } from '../../components/Rail';
+import { SkeletonBlock, SkeletonRail } from '../../components/Skeleton';
+import { ErrorState } from '../../components/StateViews';
+import type { RootScreenProps } from '../../navigation/types';
+import { useMyListStore } from '../../store/myListStore';
+import { HeroBanner } from './HeroBanner';
 import { styles } from './style.HomeScreen';
 
 export function HomeScreen({ navigation }: RootScreenProps<'Home'>) {
@@ -70,26 +70,7 @@ export function HomeScreen({ navigation }: RootScreenProps<'Home'>) {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.hero} testID="home-hero">
-            {heroMovie && (
-              <>
-                <Text style={styles.heroTitle} numberOfLines={1}>
-                  {heroMovie.title}
-                </Text>
-                <Text style={styles.heroMeta}>
-                  {heroMovie.year}  ·  {formatRuntime(heroMovie.runtimeMinutes)}  ·  {heroMovie.certificate}
-                </Text>
-                <Text style={styles.heroDescription} numberOfLines={3}>
-                  {heroMovie.description}
-                </Text>
-              </>
-            )}
-            <LinearGradient
-              colors={['transparent', 'rgba(7,8,13,0.9)']}
-              style={styles.heroFade}
-              pointerEvents="none"
-            />
-          </View>
+          <HeroBanner movie={heroMovie} />
 
           {rails.map((rail, index) => (
             <Rail
@@ -104,10 +85,4 @@ export function HomeScreen({ navigation }: RootScreenProps<'Home'>) {
       )}
     </View>
   );
-}
-
-export function formatRuntime(minutes: number): string {
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  return hours > 0 ? `${hours}h ${rest}m` : `${rest}m`;
 }
