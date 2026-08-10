@@ -79,7 +79,7 @@ No TV toolchain needed — useful for fast UI iteration, not focus-engine
 testing:
 
 ```bash
-npm run webn
+npm run web
 ```
 
 #### Apple TV hardware or Apple TV App
@@ -115,6 +115,80 @@ npm run webn
    ```
    `expo run:android` installs onto whatever `adb devices` sees — if it's the
    only device attached it goes straight there.
+
+## Publishing the web build to GitHub Pages
+
+The site is served from the `gh-pages` branch at
+<https://rosano-alex.github.io/stream-shelf/>.
+
+```bash
+npm run build:web                        # exports the static site to dist/
+npx gh-pages -d dist --dotfiles          # pushes dist/ to the gh-pages branch
+```
+
+`--dotfiles` is **required**. GitHub Pages runs Jekyll, which ignores folders
+beginning with `_` — and the entire JS bundle lives in `_expo/`. The
+`build:web` script drops a `.nojekyll` file into `dist/` to disable Jekyll, but
+without `--dotfiles` that file never gets published and you get a blank page.
+
+### How the pieces fit
+
+| Thing | Where | Why |
+|---|---|---|
+| `experiments.baseUrl: "/stream-shelf"` | `app.json` | Project sites are served from `/<repo>`, so assets need that prefix |
+| `.nojekyll` | created by `build:web` | Stops Jekyll from skipping `_expo/` |
+| Custom `<head>` (viewport, robots, X-UA-Compatible) | `public/index.html` | Overrides Expo's default HTML template |
+
+Renaming the repo means updating `baseUrl` to match, or every asset 404s.
+
+### Verifying a deploy
+
+```bash
+# What actually got pushed
+git fetch origin gh-pages && git show origin/gh-pages:index.html | head -20
+
+# What the live site is serving
+curl -s https://rosano-alex.github.io/stream-shelf/ | grep -E '<meta|src='
+```
+
+### Troubleshooting
+
+**`gh-pages` prints "Published" but nothing changes.** If `dist/` is
+byte-identical to what's already on the branch, git has nothing to commit and
+the branch tip never moves — the "Published" message is misleading. Confirm
+with `git log -1 origin/gh-pages`; if the SHA didn't change, nothing was
+pushed. Force a fresh commit with:
+
+```bash
+rm -rf node_modules/.cache/gh-pages     # stale working clone is a common cause
+npx gh-pages -d dist --dotfiles --no-history -m "Publish web build"
+```
+
+`--no-history` replaces the branch with a single new commit, guaranteeing a new
+SHA for Pages to react to.
+
+**The branch is correct but the live site is stale.** If `git show
+origin/gh-pages:index.html` has your change and the site doesn't, the push
+worked and the deploy didn't — nothing in this repo will fix it. Check:
+
+1. **Settings → Pages → Source** must be *Deploy from a branch* → `gh-pages` /
+   `(root)`. If it's set to **GitHub Actions**, pushes to `gh-pages` are
+   ignored entirely and — with no workflow in this repo — the site never
+   updates.
+2. **Actions tab** → look for a `pages build and deployment` run and read any
+   failure.
+3. `gh api repos/rosano-alex/stream-shelf/pages/builds/latest` (needs
+   `gh auth login`) shows the build status and error directly.
+
+Rule out CDN caching before chasing anything else — request a cache-busted URL
+and check the `age` header:
+
+```bash
+curl -s -D - -o /dev/null "https://rosano-alex.github.io/stream-shelf/?cb=$(date +%s)" | grep -i age
+```
+
+A low `age` with stale content means Pages' origin is serving the old build,
+not a cache problem.
 
 ## Hidden debug panel
 
