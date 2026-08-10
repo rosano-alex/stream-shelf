@@ -75,7 +75,7 @@ export const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     padding: theme.spacing(3),
     borderRadius: theme.radius.lg,
-    backgroundColor: 'rgba(7, 8, 13, 0.6)',
+    backgroundColor: 'rgba(7, 8, 13, 0.3)',
   },
   collection: {
     ...theme.typography.caption,
