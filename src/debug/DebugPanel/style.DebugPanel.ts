@@ -16,8 +16,8 @@ export const styles = StyleSheet.create({
     zIndex: 1000,
   },
   panel: {
-    width: '65.5%',
-    height: '46.8%',
+    width: '65%',
+    height: '70%',
     backgroundColor: 'rgba(18, 20, 29, 0.85)',
     borderRadius: theme.radius.lg,
     // Brighter, thicker edge so the panel reads as a distinct surface.
